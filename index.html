@@ -1298,39 +1298,38 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <script src="compare.js?v=2"></script>
 <script src="splash.js?v=1"></script>
 
-<!-- ========== SERVICE WORKER v5 ========== -->
+<!-- ========== SERVICE WORKER v6 + زر التحديث ========== -->
 <script>
 (function () {
     if (!('serviceWorker' in navigator)) return;
-
-    const RELOAD_FLAG = 'tg_sw_reloaded_v5';
-    let reloading = false;
-
-    function reloadOnce() {
-        if (reloading) return;
-        if (sessionStorage.getItem(RELOAD_FLAG)) return;
-        sessionStorage.setItem(RELOAD_FLAG, '1');
-        reloading = true;
-        window.location.reload();
-    }
-
-    navigator.serviceWorker.addEventListener('message', (e) => {
-        if (e.data && e.data.type === 'SW_UPDATED') reloadOnce();
+    var st = document.createElement('style');
+    st.textContent = '.tg-upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-150%);z-index:2147483000;display:flex;gap:10px;align-items:center;max-width:92vw;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font:800 13px/1.5 Cairo,system-ui,sans-serif;direction:rtl;box-shadow:0 8px 30px rgba(0,0,0,.55);border:1px solid #A78BFA;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}.tg-upd.show{transform:translateX(-50%)}.tg-upd button{border:0;border-radius:10px;padding:7px 14px;font:800 12px Cairo,system-ui,sans-serif;background:#fff;color:#4C1D95;cursor:pointer}.tg-upd .x{background:transparent;color:#fff;opacity:.7;font-size:16px;padding:4px 8px}';
+    document.head.appendChild(st);
+    var refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (refreshing) return; refreshing = true; location.reload();
     });
-
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw-v5.js', { scope: './' })
-            .then(reg => {
-                reg.update();
-                reg.addEventListener('updatefound', () => {
-                    const nw = reg.installing;
-                    if (!nw) return;
-                    nw.addEventListener('statechange', () => {
-                        if (nw.state === 'activated') reloadOnce();
-                    });
+    function prompt(worker) {
+        var b = document.getElementById('tgUpd');
+        if (!b) { b = document.createElement('div'); b.id = 'tgUpd'; b.className = 'tg-upd'; document.body.appendChild(b); }
+        b.innerHTML = '<span>✨ نسخة جديدة جاهزة</span><button id="tgUpdBtn">تحديث الموقع</button><button class="x" id="tgUpdX">✕</button>';
+        b.querySelector('#tgUpdBtn').onclick = function () { b.firstChild.textContent = '⏳ جاري التحديث…'; worker.postMessage({ type: 'SKIP_WAITING' }); setTimeout(function () { if (!refreshing) location.reload(); }, 2500); };
+        b.querySelector('#tgUpdX').onclick = function () { b.classList.remove('show'); };
+        requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.add('show'); }); });
+    }
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw-v5.js', { scope: './' }).then(function (reg) {
+            if (reg.waiting && navigator.serviceWorker.controller) prompt(reg.waiting);
+            reg.addEventListener('updatefound', function () {
+                var nw = reg.installing; if (!nw) return;
+                nw.addEventListener('statechange', function () {
+                    if (nw.state === 'installed' && navigator.serviceWorker.controller) prompt(nw);
                 });
-            })
-            .catch(err => console.warn('[SW] register failed:', err));
+            });
+            reg.update().catch(function () {});
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+            setInterval(function () { reg.update().catch(function () {}); }, 10 * 60 * 1000);
+        }).catch(function (err) { console.warn('[SW] register failed:', err); });
     });
 })();
 </script>

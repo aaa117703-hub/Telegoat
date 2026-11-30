@@ -2,11 +2,11 @@
 // Telegram Goat - Service Worker v5
 // ============================================================
 
-const SW_VERSION    = 'telegoat-v6';
+const SW_VERSION    = 'telegoat-v7';
 const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
+  /* لا skipWaiting تلقائي: المستخدم يضغط زر التحديث */
   event.waitUntil(Promise.resolve());
 });
 
@@ -19,7 +19,6 @@ self.addEventListener('activate', (event) => {
     );
     await self.clients.claim();
     const clientList = await self.clients.matchAll({ type: 'window' });
-    clientList.forEach(c => c.postMessage({ type: 'SW_UPDATED', version: SW_VERSION }));
   })());
 });
 
