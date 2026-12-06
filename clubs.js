@@ -53,10 +53,18 @@ async function loadClubsData() {
         clubsData = {};
 
         if (data && data.length > 0) {
+            /* الجدول مشترك مع موقع الفيناليغ (منتخبات): نعرض فقط أندية البريمرليغ */
+            const hasLocal = (typeof PLAYERS_TEAMS !== 'undefined');
             data.forEach(function(row) {
                 if (row.team === NO_TEAM_KEY) return;
+                if (hasLocal && !Object.prototype.hasOwnProperty.call(PLAYERS_TEAMS, row.team)) return;
                 clubsData[row.team] = row.managers || [];
             });
+            if (hasLocal) {
+                for (const t in PLAYERS_TEAMS) {
+                    if (!clubsData[t]) clubsData[t] = PLAYERS_TEAMS[t].slice();
+                }
+            }
         } else {
             seedFromLocal();
             await seedClubsToSupabase();
