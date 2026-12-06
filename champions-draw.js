@@ -463,6 +463,7 @@ function champHideSkipButton() {
 ========================================================= */
 
 function champPerformDraw() {
+    if (typeof isChampAdmin === 'function' && !isChampAdmin()) { if (typeof showToast === 'function') showToast('القرعة للأدمن فقط', false); return; }
     if (typeof gsap === 'undefined') {
         if (typeof showToast === 'function') showToast('GSAP not loaded', false);
         return;

@@ -42,7 +42,7 @@ function changeRound(step) {
 ========================================================= */
 
 /* ===== تحميل كأس GOAT LEAGUE عند الطلب فقط (يسرّع فتح الموقع) ===== */
-var TG_CUP_VER = '5';
+var TG_CUP_VER = '6';
 var _tgCupPromise = null;
 function tgLoadCup() {
     if (typeof loadChampions === 'function' && window.__tgCupReady) return Promise.resolve();
