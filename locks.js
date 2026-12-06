@@ -29,7 +29,7 @@ const SECTIONS = [
     { key: 'standings', label: 'الترتيب',       icon: 'tg-icon-trophy' },
     { key: 'totw',      label: 'TOTW',          icon: 'tg-icon-star'   },
     { key: 'stats',     label: 'الإحصائيات',    icon: 'tg-icon-chart'  },
-    { key: 'champions', label: 'Champions Cup', icon: 'tg-icon-trophy' }
+    { key: 'champions', label: 'كأس Goat', icon: 'tg-icon-trophy' }
 ];
 
 

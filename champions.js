@@ -39,6 +39,7 @@ const CHAMP_SPECIAL_MOVES = {
 var champData = { meta: null, draw: [], matches: [], pendingDraw: null, visibleRound: 1, deadlines: {} };
 let champLoaded = false;
 let champCurrentView = 'lineup';
+function champFixView() { if (champCurrentView === 'standings') champCurrentView = 'matches'; }
 let champSelectedRoundNum = null; // ⭐ v58: الجولة المختارة في شريط الجولات
 
 let champAutoScoreTimer = null;
@@ -424,10 +425,28 @@ async function champFetchBootstrap() {
 }
 
 async function champGetFplCurrentEvent() {
+    const r = await champGetFplCurrentEvent0();
+    if (r && r.id) {
+        const prev = window.__champFplGw || 0;
+        window.__champFplGw = r.id;
+        if (prev !== r.id && typeof renderChampionsMain === 'function' && window.champData && window.champData.meta) {
+            try { renderChampionsMain(); } catch (e) {}
+        }
+    }
+    return r;
+}
+/* مزامنة الجولة الحالية باستمرار (حتى تظهر نقاط الإقصائيات فور بدء الجولة) */
+setTimeout(function() { champGetFplCurrentEvent().catch(function() {}); }, 2500);
+setInterval(function() { champGetFplCurrentEvent().catch(function() {}); }, 60000);
+async function champGetFplCurrentEvent0() {
     const bootstrap = await champFetchBootstrap();
     if (!bootstrap || !bootstrap.events) return null;
 
     let current = bootstrap.events.find(function(e) { return e.is_current === true; });
+    /* الجولة التي مرّ ديدلاينها تُعتبر بدأت حتى لو تأخر تحديث is_current */
+    const nowMs = Date.now();
+    const dl = bootstrap.events.filter(function(e) { return e.deadline_time && new Date(e.deadline_time).getTime() <= nowMs; }).pop();
+    if (dl && (!current || dl.id > current.id)) return dl;
     if (current) return current;
 
     let next = bootstrap.events.find(function(e) { return e.is_next === true; });
@@ -538,6 +557,85 @@ async function champAutoCleanSheet(bet, starters, gw) {
     return { gk: gk, rows: rows, failed: failed, liveErr: liveErr };
 }
 
+/* v68: Bench Boost / Triple Captain extra points are NOT counted in the cup */
+var champPicksFull = {};
+async function champGetPicksFull(entry, gw) {
+    const key = entry + '_' + gw;
+    if (champPicksFull[key]) return champPicksFull[key];
+    for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+            const r = await fetch(CHAMP_PICKS_URL + '/?type=picks&entry=' + entry + '&gw=' + gw);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const j = await r.json();
+            const pk = (j && j.data && !Array.isArray(j.data)) ? j.data : j;
+            if (!pk || !Array.isArray(pk.picks)) throw new Error('no picks');
+            champPicksFull[key] = pk; return pk;
+        } catch (e) { await new Promise(function(res) { setTimeout(res, 400 * (attempt + 1)); }); }
+    }
+    return null;
+}
+async function champChipAdj(entry, gw, live) {
+    const pk = await champGetPicksFull(entry, gw);
+    if (!pk) return { adj: 0, chip: null, failed: true };
+    const chip = pk.active_chip;
+    if (chip !== 'bboost' && chip !== '3xc') return { adj: 0, chip: null };
+    const pts = function(el) { const x = live.find(function(v) { return v.id === el; }); return (x && x.stats && x.stats.total_points) || 0; };
+    let adj = 0;
+    pk.picks.forEach(function(p) {
+        if (chip === 'bboost' && p.position >= 12) adj += pts(p.element);
+        if (chip === '3xc' && p.multiplier === 3) adj += pts(p.element);
+    });
+    return { adj: adj, chip: chip };
+}
+async function champApplyChipAdj(entries, gw, mgrMap) {
+    // ⭐ خصم تبديلات الفانتازي (-4 لكل تبديل زائد) من الجولة 4 فما فوق
+    let base = Object.assign({}, mgrMap), hitInfo = {};
+    const startGw = (window.champData && champData.meta && champData.meta.start_gw) || 8;
+    if (gw >= startGw + 3 && typeof window.finHits === 'function') {
+        try {
+            const uh = entries.filter(function(e, i) { return e && entries.indexOf(e) === i && mgrMap[e]; });
+            const hr = await window.finHits(gw, uh);
+            Object.keys(hr.map).forEach(function(e) {
+                if (base[e]) { base[e] = Object.assign({}, base[e], { event_total: (base[e].event_total || 0) - hr.map[e], hit: hr.map[e] }); hitInfo[e] = hr.map[e]; }
+            });
+            window.champHitInfo = Object.assign(window.champHitInfo || {}, hitInfo);
+        } catch (e) { console.warn('[Champ] hits failed', e); }
+    }
+    mgrMap = base;
+    let live = [];
+    try { live = await champGetLiveElements(gw); } catch (e) { return { map: mgrMap, info: {} }; }
+    const info = {}; const out = Object.assign({}, mgrMap);
+    const uniq = entries.filter(function(e, i) { return e && entries.indexOf(e) === i && mgrMap[e]; });
+    await champRunPool(uniq.map(function(e) { return async function() {
+        const r = await champChipAdj(e, gw, live);
+        if (r.adj > 0) { out[e] = Object.assign({}, mgrMap[e], { event_total: (mgrMap[e].event_total || 0) - r.adj }); info[e] = r; }
+    }; }), 5);
+    return { map: out, info: info };
+}
+
+/* v65: a starter who left the nation (no longer on its roster) is swapped for a random (deterministic) bench player */
+function champFixLeft(team, starters, bench, gw, mgrMap) {
+    const code = String(team).toUpperCase();
+    const known = function(e) { const m = mgrMap[e]; return m && (m.nation || (m.leagues && m.leagues.length)); };
+    const inTeam = function(e) {
+        const m = mgrMap[e]; if (!known(e)) return true;
+        return (m.nation && String(m.nation).toUpperCase() === code) || (m.leagues || []).some(function(x) { return String(x).toUpperCase() === code; });
+    };
+    const out = { starters: starters.slice(), bench: bench.slice(), swaps: [] };
+    out.starters.forEach(function(e, i) {
+        if (!e || inTeam(e)) return;
+        const pool = [];
+        out.bench.forEach(function(b, bi) { if (b && inTeam(b) && out.starters.indexOf(b) === -1) pool.push(bi); });
+        if (!pool.length) return;
+        let h = 0; const s = gw + '|' + code + '|' + e;
+        for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) >>> 0;
+        const bi = pool[h % pool.length];
+        out.swaps.push({ slot: i, out: e, in: out.bench[bi] });
+        out.starters[i] = out.bench[bi]; out.bench[bi] = null;
+    });
+    return out;
+}
+
 async function champCalcTeamScore(team, opponent, gw, selections, moves, mgrMap) {
     const result = {
         base: 0, h2h: 0, cleanSheet: 0, total: 0,
@@ -548,8 +646,17 @@ async function champCalcTeamScore(team, opponent, gw, selections, moves, mgrMap)
     const sel = selections[team];
     if (!sel || !Array.isArray(sel.starters)) return result;
 
-    let starters = sel.starters.slice();
-    const bench = (sel.bench || []).slice();
+    const fx = champFixLeft(team, sel.starters, sel.bench || [], gw, mgrMap);
+    let starters = fx.starters;
+    const bench = fx.bench;
+    result.leftSwaps = fx.swaps;
+    {
+        const ents = starters.concat(bench);
+        const h0 = moves.find(function(m) { return m.team === team && m.move_type === 'h2h'; });
+        if (h0 && h0.move_data) { ents.push(h0.move_data.my_entry); ents.push(h0.move_data.opponent_entry); }
+        const ca = await champApplyChipAdj(ents, gw, mgrMap);
+        mgrMap = ca.map; result.chipAdj = ca.info;
+    }
     result.effectiveStarters = starters.slice();
 
     const oppAssassin = moves.find(function(m) {
@@ -580,6 +687,9 @@ async function champCalcTeamScore(team, opponent, gw, selections, moves, mgrMap)
     }
 
     result.effectiveStarters = starters.slice();
+    /* قوة الدكة (لكسر تعادل الإقصائيات): مجموع نقاط البدلاء المتبقين */
+    result.benchPoints = bench.filter(function(e) { return e !== null && e !== undefined; })
+        .reduce(function(t, e) { const mg = mgrMap[e]; return t + (mg ? (mg.event_total || 0) : 0); }, 0);
 
     let baseScore = 0;
     starters.forEach(function(entry) {
@@ -731,6 +841,7 @@ async function champAutoCalculateScores() {
     let updated = 0;
     for (const m of matches) {
         if (m.is_locked === true) continue; // ⭐ v58: الجولة المقفلة لا تتغير
+        if (champStage !== 'groups' && champKoGw(champStage, startGw) !== fplGw) continue; // ⭐ الإقصائيات: النقاط فقط في جولة المباراة نفسها (qf=13, sf=14, final=15)
         const homeResult = await champCalcTeamScore(m.home_team, m.away_team, fplGw, selections, moves, mgrMap);
         const awayResult = await champCalcTeamScore(m.away_team, m.home_team, fplGw, selections, moves, mgrMap);
 
@@ -759,7 +870,7 @@ async function champAutoCalculateScores() {
 
         const needsUpdate =
             m.home_score !== homeScore || m.away_score !== awayScore ||
-            m.winner !== winner || champIsMatchFinished(m) !== isPlayed || m.gw !== fplGw;
+            m.winner !== winner || champIsMatchFinished(m) !== isPlayed || (champStage === 'groups' && m.gw !== fplGw);
 
         if (!needsUpdate) continue;
 
@@ -840,11 +951,53 @@ async function champLoadSnipers() {
     try {
         const { data, error } = await window.sbResults
             .from('tgc_special_moves').select('round, team, target_team, move_type')
-            .eq('move_type', 'sniper');
-        if (!error && data) window.champSnipers = data;
+            .in('move_type', ['sniper', 'revival']);
+        if (!error && data) {
+            window.champSnipers = data.filter(function(r) { return r.move_type === 'sniper'; });
+            window.champRevivals = data.filter(function(r) { return r.move_type === 'revival'; });
+        }
     } catch (e) { console.warn('[Champ] snipers load failed', e); }
 }
 window.champLoadSnipers = champLoadSnipers;
+
+/* ⭐ العودة من الموت: الفريق الخاسر (بفارق <=10) يفعّلها في الجولة التالية،
+   فتحلّ نقاطه في الجولة التالية محلّ نقاطه في تلك المباراة (الخصم يبقى بنقاطه الأصلية).
+   حيّة: تتحدّث مع نقاط الجولة الجارية، وتدخل الترتيب عند قفل الجولة التالية. */
+window.champRevivals = window.champRevivals || [];
+function champApplyRevivals(matches, forStandings) {
+    if (!window.CHAMP_REVIVAL_ENABLED) return matches; // الخاصية معطّلة حالياً
+    const rows = window.champRevivals || [];
+    if (!rows.length || !matches) return matches;
+    const startGw = (champData && champData.meta && champData.meta.start_gw) || 8;
+    const gwOf = function(m) { return m.gw ? Number(m.gw) : (m.round_num ? startGw + m.round_num - 1 : 0); };
+    const groups = matches.filter(function(m) { return m.stage === 'groups'; });
+    const repl = {};
+    rows.forEach(function(r) {
+        const rg = Number(r.round);
+        const lostBy = function(m) {
+            if (!m || !champIsLocked(m) || m.home_score == null || m.away_score == null) return false;
+            const mine = m.home_team === r.team ? m.home_score : m.away_team === r.team ? m.away_score : null;
+            if (mine === null) return false;
+            const opp = m.home_team === r.team ? m.away_score : m.home_score;
+            return opp > mine && (opp - mine) <= 10;
+        };
+        const teamMatch = function(gw) { return groups.find(function(m) { return gwOf(m) === gw && (m.home_team === r.team || m.away_team === r.team); }); };
+        let orig = teamMatch(rg - 1);
+        if (!lostBy(orig)) orig = teamMatch(rg);
+        if (!lostBy(orig) || repl[orig.id]) return;
+        const nx = teamMatch(gwOf(orig) + 1);
+        if (!nx) return;
+        const pts = nx.home_team === r.team ? nx.home_score : nx.away_score;
+        if (pts == null) return;
+        if (forStandings && !champIsLocked(nx)) return;
+        const c = Object.assign({}, orig);
+        if (orig.home_team === r.team) c.home_score = pts; else c.away_score = pts;
+        c.revival = true; c.revival_team = r.team; c.revival_old = orig.home_team === r.team ? orig.home_score : orig.away_score;
+        repl[orig.id] = c;
+    });
+    return matches.map(function(m) { return repl[m.id] || m; });
+}
+window.champApplyRevivals = champApplyRevivals;
 
 function champHasSniper(team, opp, gw) {
     return (window.champSnipers || []).some(function(r) {
@@ -863,9 +1016,11 @@ function computeGroupStandings(draw, matches, groupName) {
         };
     });
 
-    const gMatches = matches.filter(function(m) {
-        return m.stage === 'groups' && m.group_name === groupName && champIsLocked(m) &&
-               m.home_score !== null && m.away_score !== null;
+    const gMatches = champApplyRevivals(matches, true).filter(function(m) {
+        // الترتيب أونلاين: يشمل النتائج الجارية (غير المقفولة) ما دامت نقاط المباراة موجودة
+        return m.stage === 'groups' && m.group_name === groupName &&
+               m.home_score != null && m.away_score != null &&
+               (champIsLocked(m) || m.home_score > 0 || m.away_score > 0);
     });
 
     gMatches.forEach(function(m) {
@@ -971,8 +1126,8 @@ async function checkAndBuildNextRound() {
         const nextMatches = matches.filter(function(m) { return m.stage === nextStage; });
         if (nextMatches.length > 0) continue;
 
-        const winners = stageMatches.map(function(m) { return m.winner; });
-        const gw = (stageMatches[0].gw || 0) + 1;
+        const winners = stageMatches.slice().sort(function(a, b) { return (a.round_num || 0) - (b.round_num || 0); }).map(function(m) { return m.winner; });
+        const gw = champKoGw(nextStage, (champData.meta && champData.meta.start_gw) || 8);
         const newMatches = [];
 
         if (nextStage === 'sf' && winners.length >= 4) {
@@ -1034,10 +1189,17 @@ function champEscapeHtml(str) {
 }
 
 /* رقم الجولة (GW) لمباراة معيّنة */
+function champKoGw(stage, startGw) {
+    return ({ qf: startGw + 5, sf: startGw + 6, final: startGw + 7 })[stage] || null;
+}
 function champMatchGw(m) {
     if (!m) return null;
-    if (m.gw) return Number(m.gw);
     const startGw = (champData.meta && champData.meta.start_gw) || 8;
+    if (m.stage && m.stage !== 'groups' && champKoGw(m.stage, startGw)) return champKoGw(m.stage, startGw);
+    if (m.gw) return Number(m.gw);
+    if (m.stage === 'qf') return startGw + 5;
+    if (m.stage === 'sf') return startGw + 6;
+    if (m.stage === 'final') return startGw + 7;
     if (m.stage === 'groups' && m.round_num) return startGw + m.round_num - 1;
     return null;
 }
@@ -1131,13 +1293,14 @@ async function champOpenTeamView(teamCode, homeTeam, awayTeam, gw) {
         const passed = pastRound || (deadlineMs > 0 && Date.now() >= deadlineMs);
         champTeamViewState.isDeadlinePassed = passed;
 
-        if (!passed && !isChampAdmin()) {
+        const koRound = round >= (((champData.meta && champData.meta.start_gw) || 8) + 5);
+        if (!passed && (!isChampAdmin() || koRound)) {
             if (token !== champTvToken) return;
             modal.innerHTML = champTvShell(
                 '<div class="ctv-locked">' +
                 '<div class="ctv-locked-ico">' + xIcon('lock', 'fill') + '</div>' +
                 '<div class="ctv-locked-title">التشكيلة مخفية</div>' +
-                '<div class="ctv-locked-sub">تظهر التشكيلات بعد الديدلاين</div></div>', round);
+                '<div class="ctv-locked-sub">' + (koRound ? 'المواجهة لم تبدأ بعد' : 'تظهر التشكيلات بعد الديدلاين') + '</div></div>', round);
             return;
         }
 
@@ -1258,8 +1421,8 @@ function champTvSummary(res) {
     return '<div class="ctv-sum">' +
         '<div class="ctv-sum-tile main"><span>النقاط الحالية</span><b>' + res.total + '</b></div>' +
         '<div class="ctv-sum-tile"><span>بدون الخاصية</span><b>' + res.base + '</b></div>' +
-        '<div class="ctv-sum-tile ' + (special > 0 ? 'pos' : special < 0 ? 'neg' : '') + '"><span>نقاط الخاصية</span><b>' +
-        sign + special + '</b></div></div>';
+        (champTvIsKo() ? '' : '<div class="ctv-sum-tile ' + (special > 0 ? 'pos' : special < 0 ? 'neg' : '') + '"><span>نقاط الخاصية</span><b>' +
+        sign + special + '</b></div>') + '</div>';
 }
 
 /* ---------- الملعب ---------- */
@@ -1875,6 +2038,12 @@ var champTvSec = 'lineup';
 function champTvSetSec(sec) { champTvSec = sec; champRenderTeamView(); }
 window.champTvSetSec = champTvSetSec;
 
+function champTvIsKo() {
+    const st = champTeamViewState || {};
+    const sg = (champData.meta && champData.meta.start_gw) || 8;
+    const r = Number(st.gw || (st.data && st.data.round) || 0);
+    return r >= sg + 5;
+}
 function champTvSecNav(hasSpecial, hasDiff) {
     const btn = function(id, label, ico, on, dot) {
         return '<button type="button" class="ctv-sec-btn' + (champTvSec === id ? ' active' : '') + (on ? '' : ' off') + '"' +
@@ -1883,7 +2052,7 @@ function champTvSecNav(hasSpecial, hasDiff) {
     };
     return '<div class="ctv-sec-nav">' +
         btn('lineup', 'التشكيلة', xIcon('strategy', 'fill'), true, false) +
-        btn('special', 'الخاصية', xIcon('lightning', 'fill'), true, hasSpecial) +
+        (champTvIsKo() ? '' : btn('special', 'الخاصية', xIcon('lightning', 'fill'), true, hasSpecial)) +
         btn('diff', 'الفروقات', xIcon('arrows-left-right', 'bold'), hasDiff, false) + '</div>';
 }
 
@@ -1901,6 +2070,7 @@ function champRenderTeamView() {
     const sel = d.sels[team] || null;
     const logo = champGetTeamLogo(team);
 
+    if (champTvIsKo() && champTvSec === 'special') champTvSec = 'lineup';
     let html = champTvScoreboard(d, home, away, team);
     html += champTvTabs(d, home, away, team);
     html += '<div class="ctv-team-sub ctv-team-sub-solo">التشكيلة الفعلية لـ ' +
@@ -1978,16 +2148,16 @@ function renderChampionsMain() {
     if (isAdmin) {
         if (meta.started) {
             const startGw = meta.start_gw || 8;
-            let stageText = '';
+            let stageText = '', stageGw = startGw;
             if (meta.current_stage === 'groups') stageText = 'Group Stage';
-            else if (meta.current_stage === 'qf') stageText = 'Quarter Finals';
-            else if (meta.current_stage === 'sf') stageText = 'Semi Finals';
-            else if (meta.current_stage === 'final') stageText = 'Final';
+            else if (meta.current_stage === 'qf') { stageText = 'Quarter Finals'; stageGw = startGw + 5; }
+            else if (meta.current_stage === 'sf') { stageText = 'Semi Finals'; stageGw = startGw + 6; }
+            else if (meta.current_stage === 'final') { stageText = 'Final'; stageGw = startGw + 7; }
             else if (meta.current_stage === 'done') stageText = 'Finished';
 
             html += '<div class="champions-status-text">' +
                 xIcon('trophy', 'fill') + ' ' + stageText +
-                ' — GW<strong>' + startGw + '</strong></div>';
+                ' — GW<strong>' + stageGw + '</strong></div>';
         }
 
         if (!meta.started || draw.length === 0) {
@@ -2022,6 +2192,7 @@ function renderChampionsMain() {
 
     html += '<div class="champ-view-tabs">';
 
+    champFixView();
     html += '<button class="champ-view-btn ' + (champCurrentView === 'lineup' ? 'active' : '') +
         '" data-view="lineup" onclick="champSwitchView(\'lineup\')">' +
         xIcon('strategy', 'fill') + ' <span>التشكيلة</span></button>';
@@ -2029,10 +2200,6 @@ function renderChampionsMain() {
     html += '<button class="champ-view-btn ' + (champCurrentView === 'matches' ? 'active' : '') +
         '" data-view="matches" onclick="champSwitchView(\'matches\')">' +
         xIcon('soccer-ball', 'bold') + ' <span>المواجهات</span></button>';
-
-    html += '<button class="champ-view-btn ' + (champCurrentView === 'standings' ? 'active' : '') +
-        '" data-view="standings" onclick="champSwitchView(\'standings\')">' +
-        xIcon('chart-bar', 'bold') + ' <span>الترتيب</span></button>';
 
     html += '</div>';
 
@@ -2053,17 +2220,16 @@ function renderChampionsMain() {
 
     html += '<div class="champ-view-panel" data-panel="matches" style="display:' +
         (champCurrentView === 'matches' ? 'block' : 'none') + ';">';
-    if (matches.some(function(m) { return m.stage === 'groups'; })) {
+    const koStarted = ['qf', 'sf', 'final', 'done'].indexOf(meta.current_stage) !== -1 &&
+        matches.some(function(m) { return m.stage !== 'groups'; });
+    if (!koStarted && matches.some(function(m) { return m.stage === 'groups'; })) {
         html += renderGroupsMatches(matches, meta);
     } else {
         html += renderKnockoutBracket(matches, meta);
     }
     html += '</div>';
 
-    html += '<div class="champ-view-panel" data-panel="standings" style="display:' +
-        (champCurrentView === 'standings' ? 'block' : 'none') + ';">';
-    html += renderGroupsSection(draw, matches, meta);
-    html += '</div>';
+
 
     if (isAdmin && meta.started) {
         const gm = matches.filter(function(m) { return m.stage === 'groups'; });
@@ -2232,7 +2398,7 @@ function renderGroupsMatches(matches, meta) {
 
         html += '</div></div>';
     } else {
-        const roundMatches = groupMatches.filter(function(m) { return m.round_num === activeRoundNum; });
+        const roundMatches = champApplyRevivals(matches, false).filter(function(m) { return m.stage === 'groups' && m.round_num === activeRoundNum; });
 
         html += '<div style="margin-top:16px;">';
         html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">';
@@ -2344,6 +2510,42 @@ async function champLockRound(stage, roundNum) {
     // آخر حساب قبل القفل (يحدّث نقاط الجولة الجارية إن وُجدت)
     try { await champAutoCalculateScores(); } catch (e) {}
 
+    if (stage !== 'groups') {
+        const sg = (champData.meta && champData.meta.start_gw) || 8;
+        const cg = window.__champFplGw || 0;
+        if (cg && cg < champKoGw(stage, sg)) { alert('الجولة لم تبدأ بعد — لا يمكن إنهاؤها'); return; }
+        const missing = ms.filter(function(m) { return m.home_score == null || m.away_score == null; });
+        if (missing.length) { alert('لا يمكن الإنهاء: ' + missing.length + ' مواجهة بدون نتيجة.'); return; }
+        const ties = ms.filter(function(m) { return m.home_score === m.away_score; });
+        if (ties.length) {
+            const rep = [];
+            for (const m of ties) {
+                const gwm = champMatchGw(m);
+                let hb = 0, ab = 0;
+                try {
+                    const sels = await loadAllSelectionsForRound(gwm);
+                    const moves = [];
+                    const managers = (typeof getAllManagersCached === 'function') ? await getAllManagersCached() : [];
+                    const mgrMap = {}; managers.forEach(function(x) { if (x && x.entry) mgrMap[x.entry] = x; });
+                    const rh = await champCalcTeamScore(m.home_team, m.away_team, gwm, sels, moves, mgrMap);
+                    const ra = await champCalcTeamScore(m.away_team, m.home_team, gwm, sels, moves, mgrMap);
+                    hb = rh.benchPoints || 0; ab = ra.benchPoints || 0;
+                } catch (e) { console.warn('[Champ] bench tiebreak failed', e); }
+                let w = hb > ab ? m.home_team : ab > hb ? m.away_team : null;
+                if (!w) {
+                    const hn = champGetTeamName(m.home_team), an = champGetTeamName(m.away_team);
+                    w = confirm('تعادل بالنقاط وبالدكة (' + hb + ' - ' + ab + ')\n' + hn + ' ضد ' + an + '\n\nOK = يصعد ' + hn + '\nإلغاء = يصعد ' + an) ? m.home_team : m.away_team;
+                    rep.push(hn + ' ' + m.home_score + '-' + m.away_score + ' ' + an + ' → ' + champGetTeamName(w) + ' (اختيار الأدمن)');
+                } else {
+                    rep.push(champGetTeamName(m.home_team) + ' ' + m.home_score + '-' + m.away_score + ' ' + champGetTeamName(m.away_team) +
+                        ' | الدكة ' + hb + ' - ' + ab + ' → يصعد ' + champGetTeamName(w));
+                }
+                m.winner = w;
+                try { await window.sbResults.from('tgc_matches').update({ winner: w }).eq('id', m.id); } catch (e) {}
+            }
+            if (!confirm('تعادل — حُسم بالدكة:\n\n' + rep.join('\n') + '\n\nمتابعة إنهاء الجولة؟')) return;
+        }
+    }
     const noScore = ms.filter(function(m) { return m.home_score == null || m.away_score == null; });
     let q = 'إنهاء ' + (stage === 'groups' ? 'الجولة ' + roundNum : champStageLabel(stage)) +
         '؟\nستُقفل النتائج وتُرحَّل النقاط للترتيب.\nيمكنك إعادة فتحها لاحقاً.';
@@ -2358,7 +2560,7 @@ async function champLockRound(stage, roundNum) {
         if (error) throw error;
         ms.forEach(function(m) { m.is_locked = true; m.is_played = true; });
         if (stage !== 'groups') await checkAndBuildNextRound();
-        else { try { await champStartKnockout(true); } catch (e2) { console.warn('[Champ] auto knockout failed', e2); } }
+        // ⭐ بدء الإقصائيات يدوي فقط (زر الأدمن) — لا يبدأ تلقائياً بعد قفل المجموعات
         if (typeof showToast === 'function') showToast('✓ تم إنهاء الجولة', true, 2500);
         champLoaded = false;
         loadChampions();
@@ -2403,20 +2605,36 @@ function renderKnockoutBracket(matches, meta) {
         html += champRenderLockBar(st, 1, list);
     });
     const sg = meta.start_gw || 8;
-    const card = function(m, t1, t2, cls) {
-        return '<div class="kb-card' + (m ? '' : ' empty') + (cls ? ' ' + cls : '') + '">' +
-            (m ? renderMatchTeams(m) : renderEmptySlotCard(t1, t2)) + '</div>';
+    const sc = function(v) { return (v !== null && v !== undefined) ? v : '-'; };
+    const trow = function(m, side) {
+        const t = side === 'h' ? m.home_team : m.away_team, o = side === 'h' ? m.away_team : m.home_team;
+        const sg0 = (champData && champData.meta && champData.meta.start_gw) || 8;
+        const gwm = champMatchGw(m), cg = window.__champFplGw || 0;
+        const started = !!(gwm && cg && gwm <= cg);
+        const sv = started ? (side === 'h' ? m.home_score : m.away_score) : null, win = started && m.winner === t;
+        const logo = champGetTeamLogo(t);
+        return '<div class="kb2-team' + (win ? ' win' : '') + '" onclick="event.stopPropagation(); champOpenTeamView(\'' + t + '\', \'' + m.home_team + '\', \'' + m.away_team + '\', ' + (champMatchGw(m) || 0) + ')">' +
+            (logo ? '<img src="./' + logo + '" onerror="this.style.display=\'none\'">' : '<i class="kb2-dot"></i>') +
+            '<span class="kb2-nm"><b class="f">' + champGetTeamName(t) + '</b><b class="c">' + t + '</b></span>' +
+            '<span class="kb2-sc' + (started && !champIsLocked(m) && sv != null ? ' live' : '') + '">' + sc(sv) + '</span></div>';
     };
-    const qfCell = function(i) { return '<div class="kb-cell">' + card(qf[i], champQfLabel(i, 'h'), champQfLabel(i, 'a')) + '</div>'; };
-    html += '<div class="kb-scroll"><div class="kb-heads"><span>ربع النهائي · GW' + (sg + 5) + '</span><i></i><span>نصف النهائي · GW' + (sg + 6) +
-        '</span><i></i><span>النهائي · GW' + (sg + 7) + '</span></div><div class="kb">';
-    html += '<div class="kb-col"><div class="kb-pair">' + qfCell(0) + qfCell(1) + '</div><div class="kb-pair">' + qfCell(2) + qfCell(3) + '</div></div>';
-    html += '<div class="kb-con"><div class="kb-br"></div><div class="kb-br"></div></div>';
-    html += '<div class="kb-col"><div class="kb-cell">' + card(sf[0], 'Winner QF1', 'Winner QF2') + '</div>' +
-        '<div class="kb-cell">' + card(sf[1], 'Winner QF3', 'Winner QF4') + '</div></div>';
-    html += '<div class="kb-con"><div class="kb-br big"></div></div>';
-    html += '<div class="kb-col kb-fin"><div class="kb-cell"><div class="kb-trophy">' + xIcon('trophy', 'fill') + '</div>' +
-        card(fin[0], 'Winner SF1', 'Winner SF2', 'final') + '</div></div>';
+    const erow = function(lbl) { return '<div class="kb2-team empty"><i class="kb2-dot"></i><span class="kb2-nm"><b class="f">' + lbl + '</b><b class="c">' + lbl.replace('Winner ', 'W ') + '</b></span></div>'; };
+    const card = function(m, l1, l2, cls) {
+        return '<div class="kb2-card' + (m ? '' : ' empty') + (cls ? ' ' + cls : '') + '">' + (m ? trow(m, 'h') + trow(m, 'a') : erow(l1) + erow(l2)) + '</div>';
+    };
+    const cell = function(c) { return '<div class="kb2-cell">' + c + '</div>'; };
+    const qc = function(i) { return cell(card(qf[i], champQfLabel(i, 'h'), champQfLabel(i, 'a'))); };
+    const con = function(side) { return '<div class="kb2-con ' + side + '"><i class="a"></i><i class="b"></i></div>'; };
+    const link = '<div class="kb2-con link"><i class="h"></i></div>';
+    html += '<div class="kb2-scroll">';
+    html += '<div class="kb2-grid kb2-heads"><span>ربع النهائي<small>GW' + (sg + 5) + '</small></span><i></i><span>نصف النهائي<small>GW' + (sg + 6) + '</small></span><i></i>' +
+        '<span class="fin">النهائي<small>GW' + (sg + 7) + '</small></span><i></i><span>نصف النهائي<small>GW' + (sg + 6) + '</small></span><i></i><span>ربع النهائي<small>GW' + (sg + 5) + '</small></span></div>';
+    html += '<div class="kb2-grid kb2">';
+    html += '<div class="kb2-col">' + qc(0) + qc(1) + '</div>' + con('l');
+    html += '<div class="kb2-col">' + cell(card(sf[0], 'Winner QF1', 'Winner QF2')) + '</div>' + link;
+    html += '<div class="kb2-col kb2-fin">' + cell(card(fin[0], 'Winner SF1', 'Winner SF2', 'final') + '<div class="kb2-trophy">' + (window.fcTrophySvg ? window.fcTrophySvg() : xIcon('trophy', 'fill')) + '<i class="kb2-floor"></i></div>') + '</div>' + link;
+    html += '<div class="kb2-col">' + cell(card(sf[1], 'Winner QF3', 'Winner QF4')) + '</div>' + con('r');
+    html += '<div class="kb2-col">' + qc(2) + qc(3) + '</div>';
     html += '</div></div>';
 
     html += '<div class="kb-champ-wrap">';
@@ -2483,7 +2701,8 @@ function renderMatchRow(m) {
     const ap = hasScore ? '<b class="cmr-pts ' + cls + '">' + m.away_score + '</b>' : '';
     const mid = hasScore ? '<i class="cmr-dash">-</i>' : '<span class="cmr-vs">VS</span>';
 
-    return '<div class="champions-match-row cmr' + (finished ? ' played' : '') + '">' +
+    const rvTag = m.revival ? '<div style="font-size:10px;font-weight:700;color:#10B981;text-align:center;padding:2px 0 0;">' + 'إعادة مباراة · العودة من الموت (' + champEscapeHtml(champGetTeamName(m.revival_team)) + ')</div>' : '';
+    return rvTag + '<div class="champions-match-row cmr' + (finished ? ' played' : '') + (m.revival ? ' revival' : '') + '">' +
         '<div class="champions-match-team home clickable" ' + hc + '>' +
         (hl ? '<img src="./' + hl + '" onerror="this.style.display=\'none\'" alt="">' : '') +
         '<span class="cmr-name">' + hn + '</span>' + hp + '</div>' +

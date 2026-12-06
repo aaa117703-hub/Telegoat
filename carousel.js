@@ -8,7 +8,7 @@ const carouselSlides = [
     { image: './banner2.webp', tab: 'fixtures',   alt: 'MATCHES' },
     { image: './banner3.webp',     tab: 'totw',       alt: 'TOTW' },
     { image: './banner4.webp', tab: 'stats',      alt: 'STATISTICS' },
-    { image: './banner5.webp',     tab: 'champions',  alt: 'CHAMPIONS CUP' },
+    { image: './banner5.webp',     tab: 'champions',  alt: 'كأس Goat' },
     { image: './banner6.webp',     tab: 'cup',        alt: 'GOAT LEAGUE' }
 ];
 

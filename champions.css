@@ -1895,3 +1895,144 @@ body.champ-tv-open{overflow:hidden !important;}
 .kb-br.big::before{top:25%;bottom:25%;}
 .kb-trophy{text-align:center;color:#A78BFA;font-size:26px;margin-bottom:4px;line-height:1;}
 .kb-champ-wrap .champ-champion-badge{grid-column:auto;grid-row:auto;margin:16px auto 0;}
+
+/* ===== شجرة الإقصائيات المتناظرة (4 يسار | النهائي | 4 يمين) ===== */
+.kb2-scroll{direction:ltr;margin:14px 0 6px;padding:16px 8px 14px;background:radial-gradient(120% 80% at 50% 0%,#232120,#161618);border:1px solid rgba(212,183,122,.22);border-radius:16px;overflow:hidden;}
+.kb2-grid{display:grid;grid-template-columns:minmax(0,1.1fr) 14px minmax(0,1fr) 14px minmax(0,1.2fr) 14px minmax(0,1fr) 14px minmax(0,1.1fr);align-items:stretch;}
+.kb2-heads{margin-bottom:12px;text-align:center;}
+.kb2-heads span{font:900 10px Cairo,Tajawal,sans-serif;color:#D4B77A;display:flex;flex-direction:column;gap:2px;padding:6px 2px;background:rgba(212,183,122,.07);border-radius:8px;}
+.kb2-heads small{font:800 9px Inter,sans-serif;opacity:.65;letter-spacing:.5px;}
+.kb2-heads .fin{background:linear-gradient(180deg,rgba(212,183,122,.22),rgba(212,183,122,.06));}
+.kb2-col{display:flex;flex-direction:column;min-width:0;}
+.kb2-cell{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 0;min-height:0;}
+.kb2-card{direction:rtl;background:#232326;border:1.5px solid rgba(212,183,122,.38);border-radius:10px;padding:2px 5px;box-shadow:0 4px 14px rgba(0,0,0,.35);}
+.kb2-card.empty{background:transparent;border-style:dashed;box-shadow:none;}
+.kb2-card.final{border-color:#D4B77A;box-shadow:0 0 0 2px rgba(212,183,122,.16),0 0 22px rgba(212,183,122,.22);background:linear-gradient(180deg,#2c2820,#232326);}
+.kb2-team{direction:ltr;display:flex;align-items:center;gap:5px;padding:6px 1px;cursor:pointer;min-width:0;}
+.kb2-team+.kb2-team{border-top:1px solid rgba(212,183,122,.15);}
+.kb2-team img{width:18px;height:18px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.kb2-dot{width:16px;height:16px;border-radius:50%;border:1.5px dashed rgba(212,183,122,.45);flex-shrink:0;}
+.kb2-nm{flex:1;min-width:0;font:800 10.5px Inter,Cairo,sans-serif;color:#EDE6D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kb2-nm .c{display:none;font-weight:800;letter-spacing:.4px;}
+.kb2-team.empty .kb2-nm{color:rgba(212,183,122,.7);}
+.kb2-sc{font:900 11px Inter,sans-serif;color:#D4B77A;background:#171718;border-radius:6px;padding:2px 5px;min-width:26px;text-align:center;flex-shrink:0;}
+.kb2-team.win .kb2-nm{color:#fff;}
+.kb2-team.win .kb2-sc{background:linear-gradient(135deg,#E3C98F,#B8964F);color:#1b1608;}
+.kb2-team.empty .kb2-sc{display:none;}
+.kb2-trophy{text-align:center;color:#D4B77A;font-size:34px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 0 12px rgba(212,183,122,.55));}
+.kb2-con{position:relative;}
+.kb2-con i{position:absolute;display:block;border:0 solid rgba(212,183,122,.5);}
+.kb2-con.l .a{left:0;width:50%;top:25%;height:50%;border-width:2px 2px 2px 0;border-radius:0 6px 6px 0;}
+.kb2-con.l .b{left:50%;right:0;top:50%;border-top-width:2px;}
+.kb2-con.r .a{right:0;width:50%;top:25%;height:50%;border-width:2px 0 2px 2px;border-radius:6px 0 0 6px;}
+.kb2-con.r .b{left:0;right:50%;top:50%;border-top-width:2px;}
+.kb2-con.link .h{left:0;right:0;top:50%;border-top-width:2px;}
+@media (max-width:640px){
+  .kb2-scroll{padding:12px 4px 10px;}
+  .kb2-grid{grid-template-columns:minmax(0,1.05fr) 8px minmax(0,1fr) 8px minmax(0,1.1fr) 8px minmax(0,1fr) 8px minmax(0,1.05fr);}
+  .kb2-heads span{font-size:8px;padding:5px 0;}.kb2-heads small{font-size:7.5px;}
+  .kb2-card{padding:1px 3px;border-radius:8px;}
+  .kb2-team{gap:3px;padding:5px 0;}
+  .kb2-team img{width:12px;height:12px;}.kb2-dot{display:none;}
+  .kb2-nm .f{display:none;}.kb2-nm .c{display:inline;font-size:9.5px;}
+  .kb2-sc{font-size:9px;padding:2px 2px;min-width:0;}
+  .kb2-trophy{font-size:26px;}
+}
+
+/* ===== Finalissima Cup trophy + intro ===== */
+.fc-trophy{display:block;-webkit-user-drag:none;user-select:none;-webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 50% 52% at 50% 50%,#000 58%,transparent 100%);}
+.kb2-trophy img{height:132px;width:auto;margin:-6px auto -10px;filter:drop-shadow(0 0 16px rgba(212,183,122,.45));}
+.fc-intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(70% 55% at 50% 45%,#2e2312 0%,#070708 75%);animation:fcIn .45s ease both;transition:opacity .8s ease;overflow:hidden;cursor:pointer;}
+.fc-cv{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
+.fc-stage{position:relative;z-index:3;perspective:900px;animation:fcRise 1.5s cubic-bezier(.2,.9,.2,1) both;}
+.fc-spin{position:relative;height:100%;transform-style:preserve-3d;animation:fcTurn 2.2s cubic-bezier(.2,.8,.2,1) both,fcFloat 3s 2.2s ease-in-out infinite alternate;}
+.fc-spin img{height:100%;width:auto;filter:drop-shadow(0 0 50px rgba(255,190,60,.6)) drop-shadow(0 0 14px rgba(255,230,160,.5));}
+.fc-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:260% 100%;background-position:150% 0;mix-blend-mode:overlay;-webkit-mask:radial-gradient(ellipse 50% 52% at 50% 50%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 50% 52% at 50% 50%,#000 55%,transparent 100%);animation:fcShine 1.6s 1.4s ease-in-out 2;}
+.fc-glow{position:absolute;z-index:2;width:90vmin;height:90vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,196,70,.38),transparent 62%);animation:fcPulse 2.4s ease-in-out infinite alternate;}
+.fc-rays{position:absolute;z-index:1;width:170vmax;height:170vmax;left:50%;top:50%;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,200,80,.2) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:fcSpin 26s linear infinite,fcIn 1.2s .2s both;}
+.fc-rays.r2{background:repeating-conic-gradient(from 7deg,rgba(255,236,170,.12) 0 3deg,transparent 3deg 11deg);animation:fcSpinR 38s linear infinite,fcIn 1.2s .4s both;}
+.fc-flash{position:absolute;inset:0;z-index:4;background:radial-gradient(circle at 50% 45%,#fff3c8,transparent 60%);opacity:0;animation:fcFlash 1.1s .35s ease-out both;pointer-events:none;}
+.fc-cap{position:relative;z-index:3;margin-top:14px;font:800 clamp(15px,4.4vw,24px) Inter,Cairo,sans-serif;color:#E8CB8A;text-shadow:0 0 18px rgba(255,190,60,.7);display:flex;}
+.fc-cap span{opacity:0;animation:fcLetter .55s both;}
+.fc-sub{position:relative;z-index:3;margin-top:6px;font:700 11px Inter,sans-serif;letter-spacing:.5em;color:rgba(232,203,138,.6);animation:fcIn 1s 2s both;}
+@keyframes fcIn{from{opacity:0}to{opacity:1}}
+@keyframes fcRise{from{opacity:0;transform:scale(.35) translateY(60px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fcTurn{from{transform:rotateY(-100deg)}to{transform:rotateY(0)}}
+@keyframes fcFloat{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+@keyframes fcShine{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes fcPulse{from{transform:scale(.85);opacity:.7}to{transform:scale(1.1);opacity:1}}
+@keyframes fcSpin{to{transform:rotate(360deg)}}
+@keyframes fcSpinR{to{transform:rotate(-360deg)}}
+@keyframes fcFlash{0%{opacity:0}25%{opacity:.9}100%{opacity:0}}
+@keyframes fcLetter{from{opacity:0;transform:translateY(14px) scale(1.5);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.kb2-pre .kb2-card,.kb2-pre .kb2-heads,.kb2-pre .kb2-con i{opacity:0;}
+@media (max-width:640px){.kb2-trophy img{height:104px;}}
+/* ===== bracket v2.1: larger + richer ===== */
+.kb2-scroll{padding:20px 10px 22px;background:radial-gradient(90% 60% at 50% 38%,rgba(212,183,122,.14),transparent 70%),radial-gradient(120% 80% at 50% 0%,#262321,#141416);border-color:rgba(212,183,122,.35);box-shadow:inset 0 0 40px rgba(0,0,0,.5);}
+.kb2-heads span{font-size:12px;padding:9px 2px;letter-spacing:.2px;}
+.kb2-heads small{font-size:10.5px;}
+.kb2-cell{padding:16px 0;}
+.kb2-card{padding:4px 8px;border-radius:13px;box-shadow:0 6px 20px rgba(0,0,0,.45);background:linear-gradient(180deg,#2a2a2e,#202023);}
+.kb2-team{gap:8px;padding:11px 2px;}
+.kb2-team img{width:26px;height:26px;box-shadow:0 0 0 1.5px rgba(212,183,122,.4);}
+.kb2-dot{width:24px;height:24px;}
+.kb2-nm{font-size:14px;}
+.kb2-sc{font-size:15px;padding:4px 8px;min-width:38px;border-radius:8px;}
+.kb2-card.final{box-shadow:0 0 0 2px rgba(212,183,122,.25),0 0 34px rgba(212,183,122,.35);}
+.kb2-trophy img{height:230px;margin:-14px auto -18px;filter:drop-shadow(0 0 26px rgba(212,183,122,.6));}
+.kb2-con i{border-color:rgba(212,183,122,.7)!important;}
+@media (max-width:640px){
+  .kb2-scroll{padding:14px 4px 16px;}
+  .kb2-heads span{font-size:9.5px;padding:7px 0;}.kb2-heads small{font-size:8.5px;}
+  .kb2-cell{padding:12px 0;}
+  .kb2-card{padding:2px 4px;border-radius:10px;}
+  .kb2-team{gap:4px;padding:8px 0;}
+  .kb2-team img{width:16px;height:16px;}
+  .kb2-nm .c{font-size:11.5px;}
+  .kb2-sc{font-size:11px;padding:3px 4px;min-width:20px;}
+  .kb2-trophy img{height:150px;margin:-8px auto -12px;}
+}
+/* v2.2 fit fixes */
+.kb2-grid{grid-template-columns:minmax(0,1.4fr) 12px minmax(0,1fr) 12px minmax(0,1.15fr) 12px minmax(0,1fr) 12px minmax(0,1.4fr);}
+.kb2-trophy img{height:auto;width:100%;max-width:230px;}
+.kb2-team{gap:6px;padding:10px 0;}
+.kb2-team img{width:22px;height:22px;}.kb2-dot{width:20px;height:20px;}
+.kb2-nm{font-size:13px;}
+.kb2-sc{font-size:13px;padding:3px 6px;min-width:32px;}
+@media (max-width:640px){
+  .kb2-grid{grid-template-columns:minmax(0,1.15fr) 7px minmax(0,.8fr) 7px minmax(0,1.5fr) 7px minmax(0,.8fr) 7px minmax(0,1.15fr);}
+  .kb2-trophy img{width:100%;height:auto;margin:-4px auto -8px;}
+  .kb2-team{gap:3px;padding:8px 0;}
+  .kb2-team img{width:14px;height:14px;}
+  .kb2-nm .c{font-size:10.5px;}
+  .kb2-sc{font-size:10px;padding:2px 3px;min-width:18px;}
+  .kb2-heads span{font-size:8.5px;}
+}
+/* v2.3 cutout trophy + living glow */
+.fc-trophy{-webkit-mask-image:none!important;mask-image:none!important;}
+.kb2-trophy{position:relative;z-index:1;}
+.kb2-trophy img{position:relative;z-index:2;animation:kbFloat 4.5s ease-in-out infinite alternate;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(212,183,122,.35));}
+.kb2-trophy::before{content:"";position:absolute;z-index:0;left:50%;top:46%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,205,90,.26) 0 4deg,transparent 4deg 14deg);
+  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 22%,transparent 62%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 22%,transparent 62%);
+  animation:kbRays 40s linear infinite,kbBreath 3.6s ease-in-out infinite alternate;pointer-events:none;}
+.kb2-trophy::after{content:"";position:absolute;z-index:1;left:50%;top:44%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,80,.32),rgba(255,196,80,.08) 40%,transparent 66%);animation:kbBreath 3.6s ease-in-out infinite alternate;pointer-events:none;}
+@keyframes kbRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes kbBreath{from{opacity:.55}to{opacity:1}}
+@keyframes kbFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.kb2-trophy::before,.kb2-trophy::after,.kb2-trophy img{animation:none}}
+/* v2.4 trophy stands on the ground line, final card above it */
+.kb2-fin{align-self:stretch;}
+.kb2-fin .kb2-cell{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;padding-bottom:0;}
+.kb2-fin .kb2-card.final{order:1;margin-bottom:6px;}
+.kb2-fin .kb2-trophy{order:2;margin-bottom:0;}
+.kb2-trophy img{animation:none!important;margin:0 auto!important;display:block;filter:drop-shadow(0 8px 8px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(212,183,122,.3))!important;}
+.kb2-trophy::before{top:52%!important;}
+.kb2-trophy::after{top:50%!important;}
+.kb2-floor{position:relative;z-index:3;display:block;height:3px;margin:-2px -22% 0;border-radius:3px;background:linear-gradient(90deg,transparent,#D4B77A 18%,#F1DFAE 50%,#D4B77A 82%,transparent);box-shadow:0 0 12px rgba(212,183,122,.7),0 6px 14px rgba(0,0,0,.6);}
+.kb2-floor::before{content:"";position:absolute;left:12%;right:12%;top:-7px;height:9px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.75),transparent 70%);}
+.kb2-con.link{visibility:hidden;}
+/* النقاط الأونلاين (الجولة جارية) بالأخضر */
+.kb2-sc.live{background:rgba(16,185,129,.16)!important;color:#34D399!important;box-shadow:0 0 0 1px rgba(16,185,129,.55),0 0 12px rgba(16,185,129,.35);text-shadow:0 0 8px rgba(16,185,129,.5);}
+.kb2-team.win .kb2-sc.live{background:linear-gradient(135deg,#10B981,#059669)!important;color:#04251a!important;text-shadow:none;}

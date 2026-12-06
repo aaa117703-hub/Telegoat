@@ -542,7 +542,7 @@ function champBuildDrawScreen(pots) {
     html += '<div class="champ-preloader" id="champPreloader">';
     html += '<div class="champ-preloader-logo">';
     html += '<div class="champ-preloader-ring"></div>';
-    html += '<div class="champ-preloader-text">GOAT LEAGUE</div>';
+    html += '<div class="champ-preloader-text">كأس Goat</div>';
     html += '</div>';
     html += '<div class="champ-preloader-bar"><div class="champ-preloader-fill" id="champPreloaderFill"></div></div>';
     html += '<div class="champ-preloader-status" id="champPreloaderStatus">جاري التحضير...</div>';
@@ -563,7 +563,7 @@ function champBuildDrawScreen(pots) {
     html += '<div class="champ-draw-title-wrap">';
     html += '<div class="champ-draw-title" id="champDrawTitle">';
     html += '<span class="champ-title-deco"></span>';
-    html += '<span>GOAT LEAGUE</span>';
+    html += '<span>كأس Goat</span>';
     html += '<span class="champ-title-deco"></span>';
     html += '</div>';
     html += '<div class="champ-draw-subtitle">THE DRAW · 2026</div>';

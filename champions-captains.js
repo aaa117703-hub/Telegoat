@@ -137,9 +137,51 @@ function ccIsAdmin() {
     }
 }
 
+/* ===== الأدوار الإقصائية ===== */
+function ccKoActive() {
+    const meta = (window.champData && window.champData.meta) || {};
+    return meta.started && (meta.current_stage === 'qf' || meta.current_stage === 'sf' || meta.current_stage === 'final' || meta.current_stage === 'done');
+}
+function ccKoDefs() {
+    const sg = ((window.champData && window.champData.meta && window.champData.meta.start_gw) || 8);
+    return [
+        { stage: 'qf', gw: sg + 5, label: 'ربع نهائي ' + (sg + 5) },
+        { stage: 'sf', gw: sg + 6, label: 'نصف نهائي ' + (sg + 6) },
+        { stage: 'final', gw: sg + 7, label: 'نهائي ' + (sg + 7) }
+    ];
+}
+function ccKoSelectedGw() {
+    const defs = ccKoDefs();
+    if (window.__ccKoSel && defs.some(function(d) { return d.gw === window.__ccKoSel; })) return window.__ccKoSel;
+    const st = (window.champData.meta || {}).current_stage;
+    const d = defs.filter(function(x) { return x.stage === st; })[0];
+    return d ? d.gw : defs[0].gw;
+}
+function ccSetKoRound(gw) {
+    window.__ccKoSel = gw;
+    champCaptainsRenderLineup();
+}
+window.ccSetKoRound = ccSetKoRound;
+function ccKoTeams() {
+    const set = [];
+    ((window.champData && window.champData.matches) || []).forEach(function(m) {
+        if (m.stage === 'qf') { [m.home_team, m.away_team].forEach(function(t) { if (t && set.indexOf(t) < 0) set.push(t); }); }
+    });
+    return set;
+}
+function ccKoEliminated(team) {
+    return ((window.champData && window.champData.matches) || []).some(function(m) {
+        if (m.stage === 'groups') return false;
+        if (!(m.home_team === team || m.away_team === team)) return false;
+        const locked = (typeof champIsLocked === 'function') ? champIsLocked(m) : !!m.is_locked;
+        return locked && m.winner && m.winner !== 'draw' && m.winner !== team;
+    });
+}
+
 function ccGetRound() {
     const meta = (window.champData && window.champData.meta) || {};
     const startGw = meta.start_gw || 8;
+    if (ccKoActive()) return ccKoSelectedGw();
     const cr = (typeof currentRound !== 'undefined') ? currentRound : 1;
     if (!meta.started || cr < startGw) return startGw;
     return cr;
@@ -649,6 +691,23 @@ function ccFindManagerByEntry(entry) {
     };
 }
 
+/* v65: starter no longer on the team roster -> deterministic random bench player takes the place */
+function ccFixLeftSlots(slots, bench) {
+    const roster = (ccLineupState.allManagers || []).map(function(m) { return Number(m.entry); }).filter(Boolean);
+    const s = slots.slice(), b = bench.slice();
+    if (!roster.length) return { s: s, b: b };
+    s.forEach(function(e, i) {
+        if (!e || roster.indexOf(Number(e)) !== -1) return;
+        const pool = [];
+        b.forEach(function(x, bi) { if (x && roster.indexOf(Number(x)) !== -1 && s.indexOf(x) === -1) pool.push(bi); });
+        if (!pool.length) return;
+        let h = 0; const key = (ccLineupState.round || 0) + '|' + String(ccLineupState.teamCode || '').toUpperCase() + '|' + e;
+        for (let k = 0; k < key.length; k++) h = (h * 31 + key.charCodeAt(k)) >>> 0;
+        const bi = pool[h % pool.length]; s[i] = b[bi]; b[bi] = null;
+    });
+    return { s: s, b: b };
+}
+
 function ccApplyAssassination() {
     if (!ccLineupState.isDeadlinePassed) {
         ccLineupState.effectiveSlots = ccLineupState.slots.slice();
@@ -656,15 +715,16 @@ function ccApplyAssassination() {
         return;
     }
 
+    const fxl = ccFixLeftSlots(ccLineupState.slots, ccLineupState.benchSlots);
     const assassinated = ccLineupState.assassinatedEntries || [];
     if (assassinated.length === 0) {
-        ccLineupState.effectiveSlots = ccLineupState.slots.slice();
-        ccLineupState.effectiveBench = ccLineupState.benchSlots.slice();
+        ccLineupState.effectiveSlots = fxl.s;
+        ccLineupState.effectiveBench = fxl.b;
         return;
     }
 
-    const starters = ccLineupState.slots.slice();
-    const bench = ccLineupState.benchSlots.slice();
+    const starters = fxl.s;
+    const bench = fxl.b;
 
     const availableBench = [];
     bench.forEach(function(entry, idx) {
@@ -765,6 +825,7 @@ async function champCaptainsRenderLineup() {
         ccLineupState.assassinatedEntries = assassinData.entries;
         ccLineupState.assassinatedByNames = assassinData.byNames;
 
+        ccLineupState.teamCode = team;
         ccLineupState.selection = await ccLoadSelection(round, team);
 
         const managers = await ccLoadTeamManagers(team, false);
@@ -866,34 +927,47 @@ async function champCaptainsRenderLineup() {
 }
 
 function tgcRenderTeamsGrid() {
-    const teams = (typeof teamsMap !== 'undefined') ? Object.keys(teamsMap) : [];
+    const ko = ccKoActive();
+    let teams = (typeof teamsMap !== 'undefined') ? Object.keys(teamsMap) : [];
+    if (ko) { const q = ccKoTeams(); if (q.length) teams = q; }
 
     let html = '';
     html += '<div class="champ-captains-intro">';
     html += '<h2>' + ccIcon('strategy', 'fill') + ' Lineup</h2>';
     html += '<p>اختر ناديك —<br>ثم أدخل رمز القائد.</p>';
     html += '</div>';
+    if (ko) {
+        const cur = ccKoSelectedGw();
+        html += '<div class="cc-ko-tabs">';
+        ccKoDefs().forEach(function(d) {
+            html += '<button type="button" class="cc-ko-tab' + (d.gw === cur ? ' active' : '') + '" onclick="ccSetKoRound(' + d.gw + ')">' + d.label + '</button>';
+        });
+        html += '</div>';
+    }
     html += '<div class="cc-teams-select-grid">';
 
     teams.forEach(function(code) {
-        const info = teamsMap[code];
+        const info = teamsMap[code] || {};
         const logo = info.logo || '';
         const sel = ccLineupState.teamsSelections[code];
         const isReady = sel && sel.locked && sel.starters &&
             sel.starters.length === CC_TOTAL_SLOTS;
+        const out = ko && ccKoEliminated(code);
 
-        const cardCls = 'cc-team-select-card' +
-            (isReady ? ' cc-team-select-ready' : '');
+        let cardCls = 'cc-team-select-card';
+        let status = isReady ? 'Ready' : 'Waiting';
+        if (out) { cardCls += ' cc-team-select-out'; status = 'Out'; }
+        else if (isReady) cardCls += ' cc-team-select-ready';
+        else if (ko) cardCls += ' cc-team-select-gold';
 
         html += '<div class="' + cardCls + '" ' +
-            'onclick="ccSelectTeamForPin(\'' + code + '\')">';
+            (out && !ccIsAdmin() ? 'onclick="showToast && showToast(\'هذا النادي خرج من البطولة\', false, 2200)"' : 'onclick="ccSelectTeamForPin(\'' + code + '\')"') + '>';
         if (logo) {
             html += '<img src="./' + logo + '" onerror="this.style.display=\'none\'">';
         }
         html += '<div class="cc-team-select-info">';
         html += '<div class="cc-team-select-name">' + (info.name || code) + '</div>';
-        html += '<div class="cc-team-select-status">' +
-            (isReady ? 'Ready' : 'Waiting') + '</div>';
+        html += '<div class="cc-team-select-status">' + status + '</div>';
         html += '</div>';
         html += '<div class="cc-team-select-icon">' +
             ccIcon('crown', 'fill') +
@@ -1873,66 +1947,53 @@ function ccRenderSpecialDetails(moves) {
 }
 
 function ccRenderAdminForceAction() {
-    if (!ccIsAdmin() || !ccLineupState.isDeadlinePassed) return '';
+    if (!ccIsAdmin()) return '';
     
     return '' +
         '<div class="cc-admin-force-panel">' +
             '<div class="cc-admin-force-title">👑 Admin Force Action</div>' +
-            '<div class="cc-admin-force-desc">تفعيل خاصية بدل القائد (في حال صار خلل)</div>' +
+            '<div class="cc-admin-force-desc">تفعيل أو إلغاء أي خاصية لأي جولة (صلاحية الأدمن فقط)</div>' +
             '<button type="button" class="cc-admin-force-btn" onclick="ccOpenAdminForceModal()">' +
                 '⚡ فتح لوحة التفعيل' +
             '</button>' +
         '</div>';
 }
 
-function ccOpenAdminForceModal() {
+async function ccOpenAdminForceModal(roundSel) {
     if (!ccIsAdmin()) return;
-    
     if (typeof window.csOpenMoveModal !== 'function') {
         if (typeof showToast === 'function') showToast('نظام الخواص غير جاهز', false);
         return;
     }
-    
-    const chosen = (window.csState && window.csState.config && window.csState.config.chosen_moves) || [];
-    if (chosen.length === 0) {
-        if (typeof showToast === 'function') showToast('هذا القائد لم يختر خواصه بعد', false);
-        return;
-    }
-    
+    const team = (window.csState && window.csState.team) || (sessionStorage.getItem('champ_captain_team') || '');
+    if (!team) { if (typeof showToast === 'function') showToast('اختر نادياً أولاً', false); return; }
+    const startGw = (window.champData && champData.meta && champData.meta.start_gw) || 8;
+    const round = Number(roundSel || window.csAdminRound || (typeof csGetRound === 'function' ? csGetRound() : startGw));
+    window.csAdminRound = round;
+    if (window.csState) window.csState.team = team;
+    const moves = await csLoadMyMovesForRound(round, team);
+
     let modal = document.getElementById('ccAdminForceModal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'ccAdminForceModal';
-        modal.className = 'champ-captain-modal';
-        document.body.appendChild(modal);
-    }
-    
+    if (!modal) { modal = document.createElement('div'); modal.id = 'ccAdminForceModal'; modal.className = 'champ-captain-modal'; document.body.appendChild(modal); }
+
     let html = '<div class="champ-captain-modal-box">';
-    html += '<button type="button" class="champ-captain-modal-close" onclick="ccCloseAdminForceModal()">✕</button>';
-    html += '<div class="champ-captain-modal-title">👑 Admin Force</div>';
-    html += '<div class="champ-captain-modal-sub">اختر خاصية لتفعيلها بدل القائد</div>';
-    html += '<div style="display:flex;flex-direction:column;gap:8px;">';
-    
-    chosen.forEach(function(moveId) {
-        const move = (window.CS_MOVES_CONFIG || []).find(function(m) { return m.id === moveId; });
-        if (!move) return;
-        const alreadyUsed = ccLineupState.specialResults.myMoves[moveId];
-        html += '<button type="button" class="cc-admin-force-option' + (alreadyUsed ? ' used' : '') + '" ';
-        if (!alreadyUsed) {
-            html += 'onclick="ccCloseAdminForceModal(); if(window.csOpenMoveModal) window.csOpenMoveModal(\'' + moveId + '\');"';
-        } else {
-            html += 'disabled';
-        }
-        html += '>';
-        html += '<span style="font-size:18px;">' + (alreadyUsed ? '✓' : '▶') + '</span>';
-        html += '<span>' + move.name + ' — ' + move.nameAr + '</span>';
-        if (alreadyUsed) html += '<span style="font-size:11px;color:#10B981;">(مفعلة)</span>';
+    html += '<button type="button" class="champ-captain-modal-close" onclick="window.csAdminRound=null;ccCloseAdminForceModal()">✕</button>';
+    html += '<div class="champ-captain-modal-title">👑 تحكم الأدمن بالخواص</div>';
+    html += '<div class="champ-captain-modal-sub">' + ccGetTeamName(team) + ' — بدون قيود (الديدلاين / الاختيار / الاستخدام السابق)</div>';
+    html += '<div style="margin:8px 0;"><select onchange="ccOpenAdminForceModal(this.value)" style="width:100%;padding:10px;border-radius:10px;background:#1c1c1e;color:#D4B77A;border:1px solid #C8A95F;font-size:16px;">';
+    for (let g = startGw; g < startGw + 10; g++) html += '<option value="' + g + '"' + (g === round ? ' selected' : '') + '>الجولة GW' + g + '</option>';
+    html += '</select></div><div style="display:flex;flex-direction:column;gap:8px;">';
+    (window.CS_MOVES_CONFIG || []).forEach(function(move) {
+        const on = !!moves[move.id];
+        html += '<div style="display:flex;gap:6px;align-items:stretch;">';
+        html += '<button type="button" class="cc-admin-force-option' + (on ? ' used' : '') + '" style="flex:1;" onclick="ccCloseAdminForceModal(); window.csOpenMoveModal(\'' + move.id + '\');">';
+        html += '<span style="font-size:18px;">' + (on ? '✓' : '▶') + '</span><span>' + move.name + ' — ' + move.nameAr + '</span>';
+        if (on) html += '<span style="font-size:11px;color:#10B981;">(مفعّلة)</span>';
         html += '</button>';
+        if (on) html += '<button type="button" style="padding:0 14px;border-radius:10px;border:1px solid #EF4444;background:rgba(239,68,68,.15);color:#EF4444;font-weight:800;" onclick="csAdminCancelMove(' + round + ',\'' + team + '\',\'' + move.id + '\').then(function(){ccOpenAdminForceModal(' + round + ');})">إلغاء</button>';
+        html += '</div>';
     });
-    
-    html += '</div>';
-    html += '</div>';
-    
+    html += '</div></div>';
     modal.innerHTML = html;
     modal.classList.add('show');
 }
@@ -2093,6 +2154,7 @@ function ccComputeLineupPoints(entries, managers) {
 function ccInjectSpecialSection() {
     const slot = document.getElementById('ccLineupSpecialSlot');
     if (!slot) return;
+    if (ccKoActive()) { slot.innerHTML = ''; return; }
 
     if (typeof window.csRenderSpecialInline === 'function') {
         try {
@@ -2279,3 +2341,20 @@ window.addEventListener('beforeunload', function() { ccStopAutoRefresh(); });
 champCaptainsRestoreSession();
 
 console.log('[Captains] champions-captains.js v=34 loaded — Detailed Clean Sheet Base');
+
+/* v36 — scroll-lock guard: if no full-screen overlay is open, never leave the page unscrollable */
+setInterval(function () {
+    try {
+        var b = document.body; if (!b) return;
+        var open = document.querySelector('#champTeamViewModal.show, #champKoDrawModal.show, #llMatchModal.show');
+        if (!open && b.classList.contains('champ-tv-open')) b.classList.remove('champ-tv-open');
+        if (!open && !b.classList.contains('splash-active') && !b.classList.contains('cc-matchup-active') && b.style.overflow === 'hidden') b.style.overflow = '';
+        // captain editor on screen -> the page must always be scrollable
+        var ed = document.querySelector('#champCaptainsLineupContent .champ-captain-header');
+        if (ed && !b.classList.contains('cc-matchup-active')) {
+            ['champ-draw-open', 'champ-tv-open'].forEach(function (c) { if (!open || c === 'champ-draw-open') b.classList.remove(c); });
+            var st = b.style; if (st.position === 'fixed' || st.overflow === 'hidden' || st.height || st.top) { st.position = ''; st.overflow = ''; st.height = ''; st.top = ''; st.width = ''; }
+            document.documentElement.style.overflow = ''; document.documentElement.style.height = '';
+        }
+    } catch (e) {}
+}, 800);

@@ -42,7 +42,7 @@ function changeRound(step) {
 ========================================================= */
 
 /* ===== تحميل كأس GOAT LEAGUE عند الطلب فقط (يسرّع فتح الموقع) ===== */
-var TG_CUP_VER = '3';
+var TG_CUP_VER = '4';
 var _tgCupPromise = null;
 function tgLoadCup() {
     if (typeof loadChampions === 'function' && window.__tgCupReady) return Promise.resolve();
@@ -90,12 +90,12 @@ function switchTab(tabName) {
         }
 
         if (tabName === 'cup' && isLocked('champions')) {
-            showSectionMaintenance('GOAT LEAGUE');
+            showSectionMaintenance('كأس Goat');
             return;
         }
 
         if (tabName === 'champions' && isLocked('champions')) {
-            showSectionMaintenance('Champions Cup');
+            showSectionMaintenance('كأس Goat');
             return;
         }
     }
@@ -129,7 +129,7 @@ function switchTab(tabName) {
         const el = document.getElementById('cupTab');
         if (el) el.classList.add('active');
         var cupEl = document.getElementById('tgCupContent');
-        if (cupEl && !window.__tgCupReady) cupEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#A78BFA;font-weight:800;">GOAT LEAGUE…</div>';
+        if (cupEl && !window.__tgCupReady) cupEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#A78BFA;font-weight:800;">كأس Goat…</div>';
         tgLoadCup().then(function () { if (typeof loadChampions === 'function') loadChampions(); })
             .catch(function () { if (cupEl) cupEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#F87171;">تعذّر تحميل الكأس — تأكد من الإنترنت وحدّث الصفحة</div>'; });
     } else {

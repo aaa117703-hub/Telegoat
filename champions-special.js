@@ -143,7 +143,10 @@ function csGetCaptainName() {
     }
 }
 
+function csIsAdmin() { try { return sessionStorage.getItem('champ_admin') === 'true'; } catch (e) { return false; } }
+
 function csGetRound() {
+    if (window.csAdminRound && csIsAdmin()) return Number(window.csAdminRound);
     const meta = (window.champData && window.champData.meta) || {};
     const startGw = meta.start_gw || 8;
     const cr = (typeof currentRound !== 'undefined') ? currentRound : 1;
@@ -280,7 +283,7 @@ async function csSaveMove(round, team, moveType, targetTeam, moveData) {
     }
 
     // ⭐ v9: منع إعادة استخدام خاصية سبق استخدامها في جولة سابقة
-    const prior = await csLoadUsedBefore(team, roundNum);
+    const prior = csIsAdmin() ? {} : await csLoadUsedBefore(team, roundNum);
     if (prior[moveType]) {
         csState.usedBefore = prior;
         return { ok: false, error: 'هذه الخاصية استُخدمت في الجولة ' + prior[moveType] + ' ولا يمكن استخدامها مرة ثانية' };
@@ -840,6 +843,7 @@ function csRenderInlineCard(move) {
     const lockedRound = (!isUsed && csState.usedBefore) ? csState.usedBefore[move.id] : null;
 
     let cls = 'cs-inline-card';
+    if (move.id === 'revival') cls += ' cs-inline-card-locked';
     if (isUsed) cls += ' cs-inline-card-used';
     if (lockedRound) cls += ' cs-inline-card-locked';
 
@@ -877,6 +881,17 @@ function csRenderInlineCard(move) {
 ========================================================= */
 
 async function csOpenMoveModal(moveType) {
+    try { await csOpenMoveModalInner(moveType); }
+    catch (e) {
+        console.error('[Special] open failed', e);
+        csCloseMoveModal();
+        if (typeof showToast === 'function') showToast('تعذّر فتح الخاصية: ' + (e && e.message ? e.message : e), false, 3500);
+    }
+}
+
+async function csOpenMoveModalInner(moveType) {
+    const adm = csIsAdmin();
+    if (!adm && moveType === 'revival') { if (typeof showToast === 'function') showToast('خاصية العودة من الموت معطّلة حالياً', false); return; }
     const move = csGetMoveConfig(moveType);
     if (!move) return;
 
@@ -887,7 +902,7 @@ async function csOpenMoveModal(moveType) {
     }
 
     const chosen = (csState.config && csState.config.chosen_moves) || [];
-    if (chosen.indexOf(moveType) === -1) {
+    if (!adm && chosen.indexOf(moveType) === -1) {
         if (typeof showToast === 'function') {
             showToast('هذه الخاصية غير متاحة لك', false, 2500);
         }
@@ -895,8 +910,9 @@ async function csOpenMoveModal(moveType) {
     }
 
     const currentRound = csGetRound();
-    csState.usedBefore = await csLoadUsedBefore(csState.team, currentRound);
-    if (csState.usedBefore[moveType] && !(csState.savedMoves && csState.savedMoves[moveType])) {
+    csState.usedBefore = adm ? {} : await csLoadUsedBefore(csState.team, currentRound);
+    if (adm) csState.savedMoves = await csLoadMyMovesForRound(currentRound, csState.team);
+    if (!adm && csState.usedBefore[moveType] && !(csState.savedMoves && csState.savedMoves[moveType])) {
         if (typeof showToast === 'function') {
             showToast('هذه الخاصية استُخدمت في الجولة ' + csState.usedBefore[moveType] + ' وهي مقفلة', false, 3500);
         }
@@ -908,7 +924,7 @@ async function csOpenMoveModal(moveType) {
         return savedThisRound[k];
     });
 
-    if (activeThisRound.length > 0 && activeThisRound.indexOf(moveType) === -1) {
+    if (!adm && activeThisRound.length > 0 && activeThisRound.indexOf(moveType) === -1) {
         if (typeof showToast === 'function') {
             showToast('يمكنك تفعيل خاصية واحدة فقط في الجولة', false, 3000);
         }
@@ -936,22 +952,31 @@ async function csOpenMoveModal(moveType) {
     const modal = document.createElement('div');
     modal.id = 'csMoveModal';
     modal.className = 'cs-modal show';
-    modal.innerHTML = '<div class="cs-modal-box"><div class="cs-loading">' +
+    modal.innerHTML = '<div class="cs-modal-box"><button type="button" class="cs-modal-close" onclick="csCloseMoveModal()">✕</button><div class="cs-loading">' +
         '<div class="cs-spinner"></div>' +
         '<div>Loading...</div></div></div>';
     document.body.appendChild(modal);
 
+    modal.addEventListener('click', function (e) { if (e.target === modal) csCloseMoveModal(); });
     let content = '';
-    if (moveType === 'revival') {
-        content = csRenderRevivalModal(move);
-    } else if (moveType === 'assassination') {
-        content = await csRenderAssassinationModal(move);
-    } else if (moveType === 'h2h') {
-        content = await csRenderH2HModal(move);
-    } else if (moveType === 'sniper') {
-        content = csRenderSniperModal(move);
-    } else if (moveType === 'clean_sheet') {
-        content = csRenderCleanSheetModal(move);
+    try {
+        if (moveType === 'revival') {
+            content = csRenderRevivalModal(move);
+        } else if (moveType === 'assassination') {
+            content = await csRenderAssassinationModal(move);
+        } else if (moveType === 'h2h') {
+            content = await csRenderH2HModal(move);
+        } else if (moveType === 'sniper') {
+            content = csRenderSniperModal(move);
+        } else if (moveType === 'clean_sheet') {
+            content = csRenderCleanSheetModal(move);
+        }
+    } catch (err) {
+        console.error('[Special] modal render failed', err);
+        content = '<div class="cs-modal-box"><button type="button" class="cs-modal-close" onclick="csCloseMoveModal()">✕</button>' +
+            '<div class="cs-no-opponent"><div class="cs-no-opponent-title">تعذّر تحميل الخاصية</div>' +
+            '<div class="cs-no-opponent-sub">تأكد من الاتصال وأعد المحاولة</div></div>' +
+            '<div class="cs-modal-actions"><button type="button" class="cs-modal-cancel-btn" onclick="csCloseMoveModal()">إغلاق</button></div></div>';
     }
 
     modal.innerHTML = content;
@@ -962,9 +987,21 @@ async function csOpenMoveModal(moveType) {
     }
 }
 
+async function csAdminCancelMove(round, team, moveType) {
+    if (!csIsAdmin() || !window.sbResults) return false;
+    const r = await window.sbResults.from('tgc_special_moves').delete().eq('round', Number(round)).eq('team', team).eq('move_type', moveType);
+    if (r.error) { if (typeof showToast === 'function') showToast('فشل الإلغاء: ' + r.error.message, false, 3000); return false; }
+    if (typeof showToast === 'function') showToast('تم إلغاء الخاصية', true, 1800);
+    try { if (csState.savedMoves) delete csState.savedMoves[moveType]; csRefreshInline(); } catch (e) {}
+    return true;
+}
+window.csAdminCancelMove = csAdminCancelMove;
+
 function csCloseMoveModal() {
     const modal = document.getElementById('csMoveModal');
     if (modal) modal.remove();
+    window.csAdminRound = null;
+    try { document.body.classList.remove('champ-tv-open', 'champ-draw-open'); document.body.style.overflow = ''; document.documentElement.style.overflow = ''; } catch (e) {}
 }
 
 function csRenderModalActions(btnId, btnText, btnIcon, onClickFn) {
@@ -1035,7 +1072,7 @@ function csRenderRevivalModal(move) {
     html += '</div>';
 
     html += '<div class="cs-move-info-box">';
-    html += csIcon('info', 'fill') + ' <span>سيتم تسجيل نيتك لإعادة المباراة في حالة خسارتك بفارق 10 نقاط أو أقل.</span>';
+    html += csIcon('info', 'fill') + ' <span>فعّلها في الجولة التي تلي خسارتك بفارق 10 نقاط أو أقل: تحلّ نقاطك في هذه الجولة محلّ نقاطك في تلك المباراة (الخصم يبقى بنقاطه)، وتُحتسب في الترتيب بعد إنهاء الجولة.</span>';
     html += '</div>';
 
     html += csRenderModalActions(
