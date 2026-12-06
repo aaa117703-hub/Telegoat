@@ -335,3 +335,13 @@
     .squad-player-name { font-size: 12px; }
     .squad-player-points { font-size: 14px; }
 }
+
+/* Auto-subs */
+.squad-player{position:relative;}
+.squad-sub-arrow{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:900;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;}
+.squad-sub-arrow.up{color:#10B981;background:rgba(16,185,129,.16);box-shadow:0 0 0 1px rgba(16,185,129,.5),0 0 10px rgba(16,185,129,.4);}
+.squad-sub-arrow.down{color:#EF4444;background:rgba(239,68,68,.16);box-shadow:0 0 0 1px rgba(239,68,68,.5);}
+.squad-player.sub-in{box-shadow:inset 0 0 0 1px rgba(16,185,129,.45);background-image:linear-gradient(90deg,rgba(16,185,129,.1),transparent 55%);}
+.squad-player.sub-out{box-shadow:inset 0 0 0 1px rgba(239,68,68,.4);background-image:linear-gradient(90deg,rgba(239,68,68,.1),transparent 55%);}
+.squad-player.sub-out .squad-player-names,.squad-player.sub-out .squad-player-points,.squad-player.sub-out .squad-player-badge{opacity:.55;}
+.squad-player.sub-in .squad-player-points{color:#34D399;}

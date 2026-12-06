@@ -130,8 +130,17 @@ function renderSquad(managerName, gw, picksData, liveData){
         return '<div class="squad-error">No squad available for GW ' + gw + '</div>';
     }
 
-    const starters = picks.filter(function(p){ return p.position <= 11; });
-    const bench = picks.filter(function(p){ return p.position > 11; });
+    let starters = picks.filter(function(p){ return p.position <= 11; });
+    let bench = picks.filter(function(p){ return p.position > 11; });
+
+    /* التبديل التلقائي: لاعب ما لعب يخرج (▼ أحمر) وبديله يدخل (▲ أخضر) */
+    if(window.squadAutoSubs){
+        const swaps = window.squadAutoSubs(picks, elementsById, liveById, bootstrap, gw, picksData.automatic_subs);
+        if(swaps.length){
+            const ap = window.squadApplySubs(starters, bench, swaps);
+            starters = ap.starters; bench = ap.bench;
+        }
+    }
 
     const POS_MAP = {1:'GK', 2:'DEF', 3:'MID', 4:'FWD'};
 
@@ -151,7 +160,7 @@ function renderSquad(managerName, gw, picksData, liveData){
         const posKey = POS_MAP[el.element_type] || 'MID';
         const live = liveById[el.id];
         const rawPts = live ? (live.stats.total_points || 0) : 0;
-        const multiplier = slot.multiplier || 1;
+        const multiplier = slot.__out ? 1 : (slot.multiplier || 1);
         const displayPts = rawPts * multiplier;
 
         const badges = [];
@@ -161,7 +170,10 @@ function renderSquad(managerName, gw, picksData, liveData){
 
         const logoURL = getTeamLogo(team);
 
-        return '<div class="squad-player">' +
+        const arrow = slot.__in ? '<span class="squad-sub-arrow up" title="دخل من الدكة">▲</span>'
+                    : slot.__out ? '<span class="squad-sub-arrow down" title="لم يلعب — خرج">▼</span>' : '';
+        return '<div class="squad-player' + (slot.__in ? ' sub-in' : slot.__out ? ' sub-out' : '') + '">' +
+                arrow +
                 '<div class="squad-player-badge">' +
                     (logoURL ? '<img src="' + logoURL + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
                 '</div>' +
