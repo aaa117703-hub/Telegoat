@@ -673,6 +673,7 @@ async function clubsSyncFromFpl(force) {
                         const j = await r.json();
                         const d = (j && j.data && !Array.isArray(j.data) && j.data.standings) ? j.data : j;
                         results = (d && d.standings && d.standings.results) || null;
+                        if (results) results.adminEntry = (d.league && d.league.admin_entry) || null;
                     }
                 } catch (e) {}
                 if (!results) await new Promise(function (r) { setTimeout(r, 500 * (t + 1)); });
@@ -681,7 +682,7 @@ async function clubsSyncFromFpl(force) {
             if (results.length > 20) { rows.push({ team: name, managers: PLAYERS_TEAMS[name].slice(), updated_at: new Date().toISOString() }); upd[name] = PLAYERS_TEAMS[name].slice(); console.warn('[Clubs] league of', name, 'has', results.length, '— kept local list'); continue; }
             const list = [];
             results.forEach(function (m) {
-                if (m.entry === ADMIN_ID || seen[m.entry]) return;
+                if (m.entry === ADMIN_ID || m.entry === results.adminEntry || seen[m.entry]) return;
                 seen[m.entry] = true;
                 list.push(m.player_name || m.entry_name);
             });
