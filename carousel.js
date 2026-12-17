@@ -21,6 +21,13 @@ let carouselReady = false;
 const CAROUSEL_INTERVAL = 5000;
 const SWIPE_THRESHOLD = 50;
 
+function preloadBanners() {
+    carouselSlides.forEach(function(s, i) {
+        if (i === 0) return;
+        setTimeout(function() { var im = new Image(); im.decoding = 'async'; im.src = s.image; }, 300 * i);
+    });
+}
+
 function buildCarousel() {
     const track = document.getElementById('carouselTrack');
     const dots = document.getElementById('carouselDots');
@@ -30,6 +37,7 @@ function buildCarousel() {
     track.innerHTML = '';
     dots.innerHTML = '';
 
+    preloadBanners();
     carouselSlides.forEach(function(slide, index) {
         const item = document.createElement('div');
         item.className = 'carousel-slide' + (index === 0 ? ' active' : '');
@@ -37,7 +45,8 @@ function buildCarousel() {
         const img = document.createElement('img');
         img.src = slide.image;
         img.alt = slide.alt;
-        img.loading = index === 0 ? 'eager' : 'lazy';
+        img.loading = 'eager';
+        img.width = 1400; img.height = 466;
         img.decoding = 'async';
         if (index === 0) img.fetchPriority = 'high';
 
