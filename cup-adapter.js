@@ -7,8 +7,8 @@
 
     var API = 'https://fpl-api.aaa117703.workers.dev';
     var ADMIN_ID = 2984723;
-    var CACHE_KEY = 'tg_cup_managers_v5';
-    var CACHE_TTL = 10 * 60 * 1000;
+    var CACHE_KEY = 'tg_cup_managers_v6';
+    var CACHE_TTL = 24 * 60 * 60 * 1000;
 
     /* ليغ كل نادي (نفس أرقام الكأس القديم) */
     var CLUB_LEAGUES = {
