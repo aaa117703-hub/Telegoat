@@ -59,6 +59,8 @@ async function loadClubsData() {
                 if (row.team === NO_TEAM_KEY) return;
                 if (hasLocal && !Object.prototype.hasOwnProperty.call(PLAYERS_TEAMS, row.team)) return;
                 clubsData[row.team] = row.managers || [];
+                /* حماية: نادٍ فيه أكثر من 20 مدير = بيانات خاطئة → نرجع للقائمة المحلية */
+                if (hasLocal && clubsData[row.team].length > 20) clubsData[row.team] = PLAYERS_TEAMS[row.team].slice();
             });
             if (hasLocal) {
                 for (const t in PLAYERS_TEAMS) {
@@ -651,7 +653,7 @@ const CLUBS_FPL_LEAGUES = {
 async function clubsSyncFromFpl(force) {
     try {
         if (!window.sbClient ||  typeof PLAYERS_TEAMS === 'undefined') return;
-        const KEY = 'tg_clubs_sync_ts';
+        const KEY = 'tg_clubs_sync_ts2';
         if (!force && Date.now() - parseInt(localStorage.getItem(KEY) || '0', 10) < 3 * 3600 * 1000) return;
         const alias = { 'Coventry': 'Coventry City', 'Hull': 'Hull City', 'Ipswich': 'Ipswich Town', 'Leeds': 'Leeds United', 'Tottenham': 'Spurs', "Nott'm Forest": 'Nottingham Forest' };
         const API = 'https://fpl-api.aaa117703.workers.dev';
@@ -676,6 +678,7 @@ async function clubsSyncFromFpl(force) {
                 if (!results) await new Promise(function (r) { setTimeout(r, 500 * (t + 1)); });
             }
             if (!results || results.length === 0) continue;
+            if (results.length > 20) { rows.push({ team: name, managers: PLAYERS_TEAMS[name].slice(), updated_at: new Date().toISOString() }); upd[name] = PLAYERS_TEAMS[name].slice(); console.warn('[Clubs] league of', name, 'has', results.length, '— kept local list'); continue; }
             const list = [];
             results.forEach(function (m) {
                 if (m.entry === ADMIN_ID || seen[m.entry]) return;
