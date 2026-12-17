@@ -570,8 +570,26 @@ async function ccLoadTeamManagers(teamCode, forceRefresh) {
         console.warn('[Captains] managers fetch error:', e);
     }
 
+    /* مديرو النادي الحاليون من الدوري: نحذف من التشكيلة من خرج، ولا نعيد إضافتهم */
+    var clubFromLeague = managersData.length > 0 && (allManagers || []).some(function(m) {
+        return m && m.nation && String(m.nation).toUpperCase() === String(teamCode).toUpperCase();
+    });
+    if (clubFromLeague && ccLineupState.selection) {
+        var validSet = {};
+        managersData.forEach(function(m) { validSet[Number(m.entry)] = true; });
+        var sel = ccLineupState.selection, pruned = false;
+        ['starters', 'bench'].forEach(function(k) {
+            if (!Array.isArray(sel[k])) return;
+            sel[k] = sel[k].map(function(e) {
+                if (e && !validSet[Number(e)]) { pruned = true; return null; }
+                return e;
+            });
+        });
+        if (pruned) { sel.locked = false; sel.pruned = true; }
+    }
+
     try {
-        if (ccLineupState.selection && Array.isArray(ccLineupState.selection.starters)) {
+        if (!clubFromLeague && ccLineupState.selection && Array.isArray(ccLineupState.selection.starters)) {
             const existing = new Set(managersData.map(function(m) { return m.entry; }));
             const missing = [];
             ccLineupState.selection.starters.forEach(function(entry) {
