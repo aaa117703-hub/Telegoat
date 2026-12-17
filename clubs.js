@@ -71,6 +71,7 @@ async function loadClubsData() {
         }
 
         clubsLoaded = true;
+        setTimeout(clubsSyncFromFpl, 3000);
 
     } catch (e) {
         console.error('loadClubsData exception:', e);
@@ -637,3 +638,60 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }, 2000);
 });
+
+
+/* =========================================================
+   مزامنة أسماء المديرين من دوريات الفانتازي (كل دوري = نادٍ)
+========================================================= */
+const CLUBS_FPL_LEAGUES = {
+    'ARS': 369450, 'AVL': 369537, 'BOU': 369291, 'BRE': 369578, 'BHA': 369606, 'CHE': 369638, 'COV': 369673, 'CRY': 369721,
+    'EVE': 369745, 'FUL': 369770, 'HUL': 369795, 'IPS': 369827, 'LEE': 369850, 'LIV': 370310, 'MCI': 369942, 'MUN': 369961,
+    'NEW': 369987, 'NOT': 370008, 'SUN': 370048, 'TOT': 370074
+};
+async function clubsSyncFromFpl(force) {
+    try {
+        if (!window.sbClient ||  typeof PLAYERS_TEAMS === 'undefined') return;
+        const KEY = 'tg_clubs_sync_ts';
+        if (!force && Date.now() - parseInt(localStorage.getItem(KEY) || '0', 10) < 3 * 3600 * 1000) return;
+        const alias = { 'Coventry': 'Coventry City', 'Hull': 'Hull City', 'Ipswich': 'Ipswich Town', 'Leeds': 'Leeds United', 'Tottenham': 'Spurs', "Nott'm Forest": 'Nottingham Forest' };
+        const API = 'https://fpl-api.aaa117703.workers.dev';
+        const ADMIN_ID = 2984723;
+        const codes = Object.keys(CLUBS_FPL_LEAGUES);
+        const seen = {}, rows = [], upd = {};
+        for (let i = 0; i < codes.length; i++) {
+            const code = codes[i];
+            let name = (typeof teamsMap !== 'undefined' && teamsMap[code]) ? teamsMap[code].name : code;
+            if (!PLAYERS_TEAMS.hasOwnProperty(name)) name = alias[name] || name;
+            if (!PLAYERS_TEAMS.hasOwnProperty(name)) continue;
+            let results = null;
+            for (let t = 0; t < 3 && !results; t++) {
+                try {
+                    const r = await fetch(API + '/?type=league&id=' + CLUBS_FPL_LEAGUES[code]);
+                    if (r.ok) {
+                        const j = await r.json();
+                        const d = (j && j.data && !Array.isArray(j.data) && j.data.standings) ? j.data : j;
+                        results = (d && d.standings && d.standings.results) || null;
+                    }
+                } catch (e) {}
+                if (!results) await new Promise(function (r) { setTimeout(r, 500 * (t + 1)); });
+            }
+            if (!results || results.length === 0) continue;
+            const list = [];
+            results.forEach(function (m) {
+                if (m.entry === ADMIN_ID || seen[m.entry]) return;
+                seen[m.entry] = true;
+                list.push(m.player_name || m.entry_name);
+            });
+            rows.push({ team: name, managers: list, updated_at: new Date().toISOString() });
+            upd[name] = list;
+        }
+        if (rows.length < 15) return;
+        const { error } = await window.sbClient.from('managers_by_team').upsert(rows, { onConflict: 'team' });
+        if (error) { console.warn('[Clubs] sync error', error.message); return; }
+        Object.keys(upd).forEach(function (k) { clubsData[k] = upd[k]; });
+        localStorage.setItem(KEY, String(Date.now()));
+        if (typeof renderClubsList === 'function' && document.getElementById('clubsList')) { try { renderClubsList(); } catch (e) {} }
+        console.log('[Clubs] synced', rows.length, 'clubs from FPL leagues');
+    } catch (e) { console.warn('[Clubs] sync failed', e); }
+}
+window.clubsSyncFromFpl = clubsSyncFromFpl;

@@ -392,7 +392,14 @@ async function loadTOTW() {
         let players = null;
         let selected = null;
 
-        if (latestRound > 0 && viewingRound < latestRound) {
+        const earlySnap = await loadTOTWSnapshot(viewingRound);
+        if (earlySnap && earlySnap.players && earlySnap.players.length > 0 && !(latestRound > 0 && viewingRound < latestRound)) {
+            players = earlySnap.players;
+            selected = earlySnap.selected && earlySnap.selected.length > 0
+                ? earlySnap.selected
+                : players.slice(0, TOTW_SQUAD_SIZE).map(function(p){ return p.entry; });
+            currentTOTWSaved = true;
+        } else if (latestRound > 0 && viewingRound < latestRound) {
             const snapshot = await loadTOTWSnapshot(viewingRound);
 
             if (snapshot && snapshot.players && snapshot.players.length > 0) {
@@ -488,8 +495,36 @@ async function saveManualTOTW(round) {
    INIT
 ========================================================= */
 
+/* ===== حفظ تشكيلة الأسبوع تلقائياً عند انتهاء الجولة ===== */
+async function totwAutoSaveFinished() {
+    try {
+        if (!window.sbClient || typeof MANAGERS_WORKER_URL === 'undefined') return;
+        const res = await fetch(MANAGERS_WORKER_URL + '/?type=bootstrap');
+        if (!res.ok) return;
+        const j = await res.json();
+        const bs = (j && j.data && j.data.events) ? j.data : j;
+        const ev = ((bs && bs.events) || []).find(function(e) { return e.is_current; });
+        if (!ev || ev.finished !== true) return;
+        const done = localStorage.getItem('totw_auto_' + ev.id);
+        if (done === '1') return;
+        const existing = await loadTOTWSnapshot(ev.id);
+        if (existing && existing.players && existing.players.length > 0) { localStorage.setItem('totw_auto_' + ev.id, '1'); return; }
+        const all = await getAllManagersCached(true);
+        if (!all || all.length === 0) return;
+        const players = getTOTWTop20(all);
+        const selected = players.slice(0, TOTW_SQUAD_SIZE).map(function(p) { return p.entry; });
+        if (await saveTOTWSnapshot(ev.id, players, selected)) {
+            localStorage.setItem('totw_auto_' + ev.id, '1');
+            if (currentRound === ev.id) loadTOTW();
+        }
+    } catch (e) { console.warn('[TOTW] auto-save failed', e); }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     loadTOTW();
+    setTimeout(totwAutoSaveFinished, 5000);
+    setInterval(totwAutoSaveFinished, 30 * 60 * 1000);
+    document.addEventListener('visibilitychange', function() { if (!document.hidden) totwAutoSaveFinished(); });
 });
 
 window.toggleTOTWSelection = toggleTOTWSelection;
