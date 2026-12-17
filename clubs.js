@@ -653,19 +653,19 @@ const CLUBS_FPL_LEAGUES = {
 async function clubsSyncFromFpl(force) {
     try {
         if (!window.sbClient ||  typeof PLAYERS_TEAMS === 'undefined') return;
-        const KEY = 'tg_clubs_sync_ts2';
+        const KEY = 'tg_clubs_sync_ts3';
         if (!force && Date.now() - parseInt(localStorage.getItem(KEY) || '0', 10) < 3 * 3600 * 1000) return;
         const alias = { 'Coventry': 'Coventry City', 'Hull': 'Hull City', 'Ipswich': 'Ipswich Town', 'Leeds': 'Leeds United', 'Tottenham': 'Spurs', "Nott'm Forest": 'Nottingham Forest' };
         const API = 'https://fpl-api.aaa117703.workers.dev';
         const ADMIN_ID = 2984723;
         const codes = Object.keys(CLUBS_FPL_LEAGUES);
-        const seen = {}, rows = [], upd = {};
+        const rows = [], upd = {}, cand = {}, perClub = {};
         for (let i = 0; i < codes.length; i++) {
             const code = codes[i];
             let name = (typeof teamsMap !== 'undefined' && teamsMap[code]) ? teamsMap[code].name : code;
             if (!PLAYERS_TEAMS.hasOwnProperty(name)) name = alias[name] || name;
             if (!PLAYERS_TEAMS.hasOwnProperty(name)) continue;
-            let results = null;
+            let results = null, news = [], adminE = null;
             for (let t = 0; t < 3 && !results; t++) {
                 try {
                     const r = await fetch(API + '/?type=league&id=' + CLUBS_FPL_LEAGUES[code]);
@@ -673,22 +673,29 @@ async function clubsSyncFromFpl(force) {
                         const j = await r.json();
                         const d = (j && j.data && !Array.isArray(j.data) && j.data.standings) ? j.data : j;
                         results = (d && d.standings && d.standings.results) || null;
-                        if (results) results.adminEntry = (d.league && d.league.admin_entry) || null;
+                        news = (d && d.new_entries && d.new_entries.results) || [];
+                        adminE = (d && d.league && d.league.admin_entry) || null;
                     }
                 } catch (e) {}
                 if (!results) await new Promise(function (r) { setTimeout(r, 500 * (t + 1)); });
             }
-            if (!results || results.length === 0) continue;
-            if (results.length > 20) { rows.push({ team: name, managers: PLAYERS_TEAMS[name].slice(), updated_at: new Date().toISOString() }); upd[name] = PLAYERS_TEAMS[name].slice(); console.warn('[Clubs] league of', name, 'has', results.length, '— kept local list'); continue; }
-            const list = [];
-            results.forEach(function (m) {
-                if (m.entry === ADMIN_ID || m.entry === results.adminEntry || seen[m.entry]) return;
-                seen[m.entry] = true;
-                list.push(m.player_name || m.entry_name);
-            });
-            rows.push({ team: name, managers: list, updated_at: new Date().toISOString() });
-            upd[name] = list;
+            if (!results || (results.length + news.length) === 0) continue;
+            if (results.length + news.length > 20) { perClub[name] = { local: true }; continue; }
+            perClub[name] = { local: false };
+            results.concat([]).forEach(function (m) { if (m.entry !== ADMIN_ID && m.entry !== adminE) (cand[m.entry] = cand[m.entry] || []).push({ name: name, isNew: false, n: m.player_name || m.entry_name }); });
+            news.forEach(function (m) { if (m.entry !== ADMIN_ID && m.entry !== adminE) (cand[m.entry] = cand[m.entry] || []).push({ name: name, isNew: true, n: m.player_name || m.entry_name }); });
         }
+        const lists = {};
+        Object.keys(perClub).forEach(function (n) { lists[n] = []; });
+        Object.keys(cand).forEach(function (e) {
+            const pick = cand[e].filter(function (x) { return x.isNew; })[0] || cand[e][0];
+            if (lists[pick.name]) lists[pick.name].push(pick.n);
+        });
+        Object.keys(perClub).forEach(function (n) {
+            const list = perClub[n].local ? PLAYERS_TEAMS[n].slice() : lists[n];
+            rows.push({ team: n, managers: list, updated_at: new Date().toISOString() });
+            upd[n] = list;
+        });
         if (rows.length < 15) return;
         const { error } = await window.sbClient.from('managers_by_team').upsert(rows, { onConflict: 'team' });
         if (error) { console.warn('[Clubs] sync error', error.message); return; }

@@ -7,7 +7,7 @@
 
     var API = 'https://fpl-api.aaa117703.workers.dev';
     var ADMIN_ID = 2984723;
-    var CACHE_KEY = 'tg_cup_managers_v4';
+    var CACHE_KEY = 'tg_cup_managers_v5';
     var CACHE_TTL = 10 * 60 * 1000;
 
     /* ليغ كل نادي (نفس أرقام الكأس القديم) */
@@ -54,6 +54,7 @@
                     var d = (j && j.data && !Array.isArray(j.data) && j.data.standings) ? j.data : j;
                     var results = (d && d.standings && d.standings.results) || [];
                     results.adminEntry = (d && d.league && d.league.admin_entry) || null;
+                    results.newEntries = (d && d.new_entries && d.new_entries.results) || [];
                     return results;
                 }
             } catch (e) {}
@@ -63,29 +64,37 @@
     }
 
     async function loadAll() {
-        var codes = Object.keys(CLUB_LEAGUES), seen = {}, all = [], failed = [];
+        var codes = Object.keys(CLUB_LEAGUES), cand = {}, order = [], failed = [];
         var idx = 0;
         async function worker() {
             while (idx < codes.length) {
                 var code = codes[idx++];
                 var rows = await fetchLeague(code, CLUB_LEAGUES[code]);
                 if (!rows) { failed.push(code); continue; }
-                rows.forEach(function (m) {
-                    if (m.entry === ADMIN_ID || m.entry === rows.adminEntry) return;
-                    if (seen[m.entry]) { (seen[m.entry].leagues = seen[m.entry].leagues || [seen[m.entry].nation]).push(code); return; }
-                    var club = (typeof teamsMap !== 'undefined' && teamsMap[code]) ? teamsMap[code].name : code;
-                    var obj = {
-                        entry: m.entry, player_name: m.player_name, entry_name: m.entry_name,
-                        total: m.total, event_total: m.event_total, rank: m.rank,
-                        nation: code, _nationCode: code, _team: club, leagues: [code]
-                    };
-                    seen[m.entry] = obj;
-                    all.push(obj);
-                });
+                function add(m, isNew) {
+                    if (!m || m.entry === ADMIN_ID || m.entry === rows.adminEntry) return;
+                    if (!cand[m.entry]) { cand[m.entry] = []; order.push(m.entry); }
+                    cand[m.entry].push({ code: code, isNew: isNew, m: m });
+                }
+                rows.forEach(function (m) { add(m, false); });
+                (rows.newEntries || []).forEach(function (m) { add(m, true); });
             }
         }
         await Promise.all([worker(), worker(), worker(), worker()]);
         if (failed.length) console.warn('[CupAdapter] leagues failed:', failed.join(','));
+        /* مدير موجود بأكثر من دوري: نعتمد الدوري الذي انضم إليه حديثاً (new_entries) لأن القديم لم يتحدّث بعد */
+        var all = [];
+        order.forEach(function (entry) {
+            var list = cand[entry];
+            var pick = list.filter(function (x) { return x.isNew; })[0] || list[0];
+            var m = pick.m, code = pick.code;
+            var club = (typeof teamsMap !== 'undefined' && teamsMap[code]) ? teamsMap[code].name : code;
+            all.push({
+                entry: m.entry, player_name: m.player_name, entry_name: m.entry_name,
+                total: m.total, event_total: m.event_total, rank: m.rank,
+                nation: code, _nationCode: code, _team: club, leagues: [code]
+            });
+        });
         return { list: all, failed: failed };
     }
 
