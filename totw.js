@@ -29,6 +29,18 @@ function getLatestRound() {
     return isNaN(saved) ? 0 : saved;
 }
 
+function normalizeTOTWSelected(players, selected) {
+    const ids = {}; (players || []).forEach(function(p) { ids[p.entry] = true; });
+    let out = (selected || []).filter(function(e) { return ids[e]; });
+    if (out.length < TOTW_SQUAD_SIZE) {
+        const top = [...(players || [])].sort(function(a, b) { return (b.event_total || 0) - (a.event_total || 0); });
+        for (let i = 0; i < top.length && out.length < TOTW_SQUAD_SIZE; i++) {
+            if (out.indexOf(top[i].entry) === -1) out.push(top[i].entry);
+        }
+    }
+    return out.slice(0, TOTW_SQUAD_SIZE);
+}
+
 function getSelectedPlayers() {
     return currentTOTWData.filter(function(p) {
         return currentTOTWSelected.indexOf(p.entry) !== -1;
@@ -81,6 +93,7 @@ async function loadTOTWSnapshot(round) {
         if (!data || !data.data) return null;
 
         if (data.data.players && Array.isArray(data.data.players)) {
+            if (data.data.players.length < TOTW_SQUAD_SIZE) return null;
             return {
                 players: data.data.players,
                 selected: Array.isArray(data.data.selected) ? data.data.selected : []
@@ -437,7 +450,7 @@ async function loadTOTW() {
         }
 
         currentTOTWData = players;
-        currentTOTWSelected = selected;
+        currentTOTWSelected = normalizeTOTWSelected(players, selected);
 
         renderTOTWCards(getSelectedPlayers());
         renderTOTWList(players);
@@ -508,10 +521,11 @@ async function totwAutoSaveFinished() {
         const done = localStorage.getItem('totw_auto_' + ev.id);
         if (done === '1') return;
         const existing = await loadTOTWSnapshot(ev.id);
-        if (existing && existing.players && existing.players.length > 0) { localStorage.setItem('totw_auto_' + ev.id, '1'); return; }
+        if (existing && existing.players && existing.players.length >= TOTW_SQUAD_SIZE) { localStorage.setItem('totw_auto_' + ev.id, '1'); return; }
         const all = await getAllManagersCached(true);
-        if (!all || all.length === 0) return;
+        if (!all || all.length < 100) return;
         const players = getTOTWTop20(all);
+        if (players.length < TOTW_SQUAD_SIZE) return;
         const selected = players.slice(0, TOTW_SQUAD_SIZE).map(function(p) { return p.entry; });
         if (await saveTOTWSnapshot(ev.id, players, selected)) {
             localStorage.setItem('totw_auto_' + ev.id, '1');
