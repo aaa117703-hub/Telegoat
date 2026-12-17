@@ -2,7 +2,7 @@
 // Telegram Goat - Service Worker v5
 // ============================================================
 
-const SW_VERSION    = 'telegoat-v15';
+const SW_VERSION    = 'telegoat-v16';
 const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
 self.addEventListener('install', (event) => {

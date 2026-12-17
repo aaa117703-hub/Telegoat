@@ -7,7 +7,7 @@
 
     var API = 'https://fpl-api.aaa117703.workers.dev';
     var ADMIN_ID = 2984723;
-    var CACHE_KEY = 'tg_cup_managers_v2';
+    var CACHE_KEY = 'tg_cup_managers_v3';
     var CACHE_TTL = 10 * 60 * 1000;
 
     /* ليغ كل نادي (نفس أرقام الكأس القديم) */
@@ -70,14 +70,16 @@
                 var rows = await fetchLeague(code, CLUB_LEAGUES[code]);
                 if (!rows) { failed.push(code); continue; }
                 rows.forEach(function (m) {
-                    if (m.entry === ADMIN_ID || seen[m.entry]) return;
-                    seen[m.entry] = true;
+                    if (m.entry === ADMIN_ID) return;
+                    if (seen[m.entry]) { (seen[m.entry].leagues = seen[m.entry].leagues || [seen[m.entry].nation]).push(code); return; }
                     var club = (typeof teamsMap !== 'undefined' && teamsMap[code]) ? teamsMap[code].name : code;
-                    all.push({
+                    var obj = {
                         entry: m.entry, player_name: m.player_name, entry_name: m.entry_name,
                         total: m.total, event_total: m.event_total, rank: m.rank,
-                        nation: code, _nationCode: code, _team: club
-                    });
+                        nation: code, _nationCode: code, _team: club, leagues: [code]
+                    };
+                    seen[m.entry] = obj;
+                    all.push(obj);
                 });
             }
         }
