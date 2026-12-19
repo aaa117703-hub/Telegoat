@@ -35,17 +35,17 @@ var FPL_TO_LOCAL_TEAM = {
 
 var CC_TEAMS_LIST = Object.keys(CC_LEAGUES);
 var CC_WORKER = 'https://fpl-api.aaa117703.workers.dev';
-var CC_SYNC_INTERVAL = 10 * 60 * 1000;
+var CC_SYNC_INTERVAL = 24 * 60 * 60 * 1000;
 
 var CC_TOP_6 = ['ARS', 'MCI', 'MUN', 'LIV', 'CHE', 'TOT'];
 var CC_PROMOTED = ['COV', 'HUL', 'LEE'];
 var CC_ADMIN_ID = 2984723;
 
 var CC_PINS = {
-    'ARS': '1055', 'AVL': '2066', 'BOU': '3077', 'BRE': '4088', 'BHA': '5099',
-    'CHE': '6011', 'COV': '7022', 'CRY': '8033', 'EVE': '9044', 'FUL': '1000',
-    'HUL': '2011', 'IPS': '3022', 'LEE': '4033', 'LIV': '5044', 'MCI': '6055',
-    'MUN': '7066', 'NEW': '8077', 'NOT': '9088', 'SUN': '1099', 'TOT': '2000'
+    'ARS': '2152', 'AVL': '2882', 'BOU': '2132', 'BRE': '2992', 'BHA': '2862',
+    'CHE': '2982', 'COV': '2792', 'CRY': '2732', 'EVE': '2092', 'FUL': '2112',
+    'HUL': '2412', 'IPS': '2702', 'LEE': '2752', 'LIV': '2362', 'MCI': '2452',
+    'MUN': '2562', 'NEW': '2812', 'NOT': '2512', 'SUN': '2442', 'TOT': '2722'
 };
 
 var ccState = {
@@ -339,10 +339,10 @@ async function ccPromptPin(teamCode) {
     if (sb) {
         try {
             var { data } = await sb.from('champions_cup_pins').select('pin').eq('team', teamCode).maybeSingle();
-            if (data) realPin = data.pin;
+            /* الرموز المحلية هي المعتمدة (2xx2) */
         } catch(e) {}
     }
-    if (!realPin) realPin = CC_PINS[teamCode];
+    realPin = CC_PINS[teamCode];
 
     if (String(pin) !== String(realPin)) {
         if (typeof showToast === 'function') showToast('الرمز غلط', false);
@@ -350,6 +350,40 @@ async function ccPromptPin(teamCode) {
     }
     ccOpenSquadEditor(teamCode);
 }
+
+
+/* ========== AUTO SQUAD + SWAP ========== */
+function ccTeamMembersOf(allMembers, teamCode) {
+    return (allMembers || []).filter(function(m) { return m.teams && m.teams.indexOf(teamCode) !== -1; });
+}
+function ccAutoSquad(teamCode, allMembers, squad) {
+    var tm = ccTeamMembersOf(allMembers, teamCode), valid = {};
+    tm.forEach(function(m) { valid[m.entry_id] = m; });
+    var starters = ((squad && squad.starters) || []).slice(0, 11).map(function(id) { return valid[id] ? id : null; });
+    var bench = ((squad && squad.bench) || []).slice(0, 2).map(function(id) { return valid[id] ? id : null; });
+    while (starters.length < 11) starters.push(null);
+    while (bench.length < 2) bench.push(null);
+    var used = {};
+    starters.concat(bench).forEach(function(id) { if (id) used[id] = true; });
+    var rest = tm.filter(function(m) { return !used[m.entry_id]; }).sort(function(a, b) { return (b.total || 0) - (a.total || 0); });
+    var r = 0;
+    for (var i = 0; i < 11 && r < rest.length; i++) { if (!starters[i]) starters[i] = rest[r++].entry_id; }
+    for (var k = 0; k < 2 && r < rest.length; k++) { if (!bench[k]) bench[k] = rest[r++].entry_id; }
+    var bonus = ((squad && squad.bonus) || []).slice();
+    return { starters: starters, bench: bench, bonus: bonus, auto: !squad };
+}
+window.ccSwapTap = function(kind, idx, teamCode) {
+    var e = ccState._currentEdit; if (!e) return;
+    var sel = ccState._swapSel;
+    if (!sel) { ccState._swapSel = { kind: kind, idx: idx }; }
+    else if (sel.kind === kind && sel.idx === idx) { ccState._swapSel = null; }
+    else {
+        var a = e[sel.kind], b = e[kind], t = a[sel.idx];
+        a[sel.idx] = b[idx]; b[idx] = t;
+        ccState._swapSel = null;
+    }
+    ccRenderPitchUI(teamCode, ccState._cachedMembers, null, true, ccState._currentGWPoints);
+};
 
 /* ========== RENDER FUNCTIONS ========== */
 async function ccRenderTeamsGrid() {
@@ -369,7 +403,7 @@ async function ccRenderTeamsGrid() {
         var name = CC_TEAM_NAMES[tc];
         var logo = (typeof TEAMS_LOGOS !== 'undefined' && TEAMS_LOGOS[name]) ? TEAMS_LOGOS[name] : '';
         var count = byTeam[tc].length;
-        html += '<div class="cc-team-card" data-team="' + tc + '"><div class="cc-team-logo">' + (logo ? '<img src="./' + logo + '">' : '') + '</div><div class="cc-team-info"><div class="cc-team-name">' + name + '</div><div class="cc-team-count">' + count + ' Managers</div></div></div>';
+        html += '<div class="cc-team-card" data-team="' + tc + '"><div class="cc-team-logo">' + (logo ? '<img src="./' + logo + '">' : '') + '</div><div class="cc-team-info"><div class="cc-team-name">' + name + '</div></div></div>';
     });
     container.innerHTML = html;
     container.querySelectorAll('.cc-team-card').forEach(function(c) { c.addEventListener('click', function() { ccOpenTeam(this.getAttribute('data-team')); }); });
@@ -399,7 +433,7 @@ async function ccOpenTeam(teamCode) {
     
     var gwPoints = await ccCalculateTeamCurrentPoints(teamCode, squad);
     ccState._currentGWPoints = gwPoints;
-    ccRenderPitchUI(teamCode, allMembers, squad, false, gwPoints);
+    ccRenderPitchUI(teamCode, allMembers, ccAutoSquad(teamCode, allMembers, squad), false, gwPoints);
 }
 
 async function ccOpenSquadEditor(teamCode) {
@@ -422,15 +456,9 @@ async function ccOpenSquadEditor(teamCode) {
         ccState._cachedMembers = allMembers;
     }
     
-    var starters = squad ? squad.starters.slice() : [];
-    while(starters.length < 11) starters.push(null);
-    if(starters.length > 11) starters = starters.slice(0, 11);
-
-    var bench = squad ? squad.bench.slice() : [];
-    while(bench.length < 2) bench.push(null);
-    if(bench.length > 2) bench = bench.slice(0, 2);
-
-    var bonus = squad ? (squad.bonus || []).slice() : [];
+    var fixed = ccAutoSquad(teamCode, allMembers, squad);
+    var starters = fixed.starters, bench = fixed.bench, bonus = fixed.bonus;
+    ccState._swapSel = null;
 
     ccState._currentEdit = {
         team: teamCode,
@@ -481,11 +509,14 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         return ''; 
     }
 
-    function createCard(id, isBonus, isGK) {
+    function createCard(id, isBonus, isGK, kind, idx) {
+        var canSwap = isEdit && !deadlinePassed && kind;
+        var swapAttr = canSwap ? ' onclick="ccSwapTap(\'' + kind + '\',' + idx + ',\'' + teamCode + '\')" style="cursor:pointer;"' : '';
+        var selCls = (canSwap && ccState._swapSel && ccState._swapSel.kind === kind && ccState._swapSel.idx === idx) ? ' cc-swap-sel' : '';
         var shirtUrl = isGK ? './gk-shirt.png' : getShirt(teamName);
         
         if (!id) {
-            var onClickAction = (isEdit && !deadlinePassed) ? 'onclick="ccOpenSelectionList(\'' + teamCode + '\')"' : '';
+            var onClickAction = canSwap ? 'onclick="ccSwapTap(\'' + kind + '\',' + idx + ',\'' + teamCode + '\')"' : ((isEdit && !deadlinePassed) ? 'onclick="ccOpenSelectionList(\'' + teamCode + '\')"' : '');
             var pointerStyle = (isEdit && !deadlinePassed) ? 'cursor:pointer;' : 'cursor:default; opacity:0.6;';
             var emptyShirtHtml = shirtUrl ? '<img src="' + shirtUrl + '" style="opacity:0.3;" onerror="this.style.display=\'none\'">' : '<div class="cc-plus-icon">' + ((isEdit && !deadlinePassed) ? '+' : '-') + '</div>';
             
@@ -501,7 +532,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         var pts = m.total || 0;
         var shirtHtml = shirtUrl ? '<img src="' + shirtUrl + '" onerror="this.style.display=\'none\'">' : '';
         
-        return '<div class="cc-card"><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + ccEscapeHTML(m.entry_name || m.player_name).substring(0,10) + '</div><div class="cc-card-points">' + pts + '</div></div>';
+        return '<div class="cc-card' + selCls + '"' + swapAttr + '><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + ccEscapeHTML(m.entry_name || m.player_name).substring(0,10) + '</div><div class="cc-card-points">' + pts + '</div></div>';
     }
 
     var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + teamName + (isEdit ? ' — Edit' : '') + '</div><button class="cc-modal-close" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body">';
@@ -525,14 +556,14 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         if (teamLogo) { html += '<div class="cc-team-logo-top"><img src="./' + teamLogo + '"></div>'; }
         html += '<div class="cc-players-container">';
         
-        html += '<div class="cc-row cc-row-fwd">' + starters.slice(8, 11).map(function(id) { return createCard(id, bonus.includes(id), false); }).join('') + '</div>';
-        html += '<div class="cc-row cc-row-mid">' + starters.slice(5, 8).map(function(id) { return createCard(id, bonus.includes(id), false); }).join('') + '</div>';
-        html += '<div class="cc-row cc-row-def">' + starters.slice(1, 5).map(function(id) { return createCard(id, bonus.includes(id), false); }).join('') + '</div>';
-        html += '<div class="cc-row cc-row-gk">' + starters.slice(0, 1).map(function(id) { return createCard(id, bonus.includes(id), true); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-fwd">' + starters.slice(8, 11).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 8 + i); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-mid">' + starters.slice(5, 8).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 5 + i); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-def">' + starters.slice(1, 5).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 1 + i); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-gk">' + starters.slice(0, 1).map(function(id, i) { return createCard(id, bonus.includes(id), true, 'starters', 0 + i); }).join('') + '</div>';
         html += '</div></div></div>';
 
         if (bench.length > 0) {
-            html += '<div class="cc-bench-wrapper"><div class="cc-bench-title">BENCH</div><div class="cc-bench-row">' + bench.map(function(id) { return createCard(id, false, false); }).join('') + '</div></div>';
+            html += '<div class="cc-bench-wrapper"><div class="cc-bench-title">BENCH</div><div class="cc-bench-row">' + bench.map(function(id, i) { return createCard(id, false, false, 'bench', i); }).join('') + '</div></div>';
         }
         if (bonus.length > 0) {
             var fplData = ccState.fplData;
@@ -550,6 +581,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
             html += '</div>';
         }
         
+        if (isEdit && !deadlinePassed) { html += '<div style="text-align:center;color:#A78BFA;font-weight:800;font-size:12px;margin-top:10px;">اضغط لاعباً ثم لاعباً آخر للتبديل بينهما (أساسي ⇄ دكة)</div>'; }
         if (isEdit) {
             if (deadlinePassed) {
                 html += '<div style="text-align:center; color:#EF4444; font-weight:900; margin-top:20px; font-size:14px;">🔒 لا يمكنك الحفظ، انتهى وقت التعديل.</div>';
@@ -701,7 +733,6 @@ async function ccSaveSquad(teamCode) {
     var state = ccState._currentEdit;
     var validStarters = state.starters.filter(function(id) { return id !== null; });
     if (validStarters.length !== 11) { return showToast('Must select exactly 11 starters', false); }
-    if (state.bonus.length !== 2) { return showToast('Must select 2 bonus players', false); }
     
     var sb = ccGetSb();
     var res = await sb.from('champions_cup_squads').upsert({
@@ -718,35 +749,63 @@ async function ccSaveSquad(teamCode) {
     }
 }
 
-async function ccSyncMembers() {
+async function ccSyncMembers(force) {
     if (ccState.loading) return { ok: false };
+    var KEY = 'cc_sync_ts_v2';
+    if (!force) {
+        try { if (Date.now() - parseInt(localStorage.getItem(KEY) || '0', 10) < CC_SYNC_INTERVAL) return { ok: true, skipped: true }; } catch (e) {}
+    }
     ccState.loading = true;
-    var allMembers = {};
+    var cand = {}, order = [], failed = 0;
     for (var i = 0; i < CC_TEAMS_LIST.length; i++) {
         var teamCode = CC_TEAMS_LIST[i];
         var leagueId = CC_LEAGUES[teamCode];
-        try {
-            var res = await ccFetch(CC_WORKER + '/?type=league&id=' + leagueId);
-            if (!res.ok) continue;
-            var data = await res.json();
-            var results = (data.standings && data.standings.results) || [];
-            results.forEach(function(m) {
-                if (m.entry === CC_ADMIN_ID) return; 
-                if (!allMembers[m.entry]) { allMembers[m.entry] = { entry_id: m.entry, player_name: m.player_name, entry_name: m.entry_name, total: m.total, event_total: m.event_total, teams: [] }; }
-                if (allMembers[m.entry].teams.indexOf(teamCode) === -1) { allMembers[m.entry].teams.push(teamCode); }
-            });
-        } catch(e) { ccLog('Sync fail ' + teamCode, e); }
+        var data = null;
+        for (var t = 0; t < 3 && !data; t++) {
+            try {
+                var res = await ccFetch(CC_WORKER + '/?type=league&id=' + leagueId);
+                if (res.ok) {
+                    var j = await res.json();
+                    data = (j && j.data && !Array.isArray(j.data) && j.data.standings) ? j.data : j;
+                    if (!(data && data.standings)) data = null;
+                }
+            } catch(e) {}
+            if (!data) await new Promise(function(r) { setTimeout(r, 500 * (t + 1)); });
+        }
+        if (!data) { failed++; ccLog('Sync fail ' + teamCode); continue; }
+        var adminE = (data.league && data.league.admin_entry) || null;
+        function add(m, isNew) {
+            if (!m || m.entry === CC_ADMIN_ID || m.entry === adminE) return;
+            if (!cand[m.entry]) { cand[m.entry] = []; order.push(m.entry); }
+            cand[m.entry].push({ code: teamCode, isNew: isNew, m: m });
+        }
+        ((data.standings && data.standings.results) || []).forEach(function(m) { add(m, false); });
+        ((data.new_entries && data.new_entries.results) || []).forEach(function(m) { add(m, true); });
     }
+    /* كل مدير يُنسب لنادٍ واحد: الدوري الذي انضم إليه حديثاً مقدَّم على القديم */
+    var allMembers = {};
+    order.forEach(function(entry) {
+        var list = cand[entry];
+        var pick = list.filter(function(x) { return x.isNew; })[0] || list[0];
+        var m = pick.m;
+        allMembers[entry] = { entry_id: m.entry, player_name: m.player_name, entry_name: m.entry_name, total: m.total || 0, event_total: m.event_total || 0, teams: [pick.code] };
+    });
     var membersArr = Object.values(allMembers);
     var sb = ccGetSb();
     if (sb && membersArr.length > 0) {
         try {
             var rows = membersArr.map(function(m) { return { ...m, updated_at: new Date().toISOString() }; });
             for (var k = 0; k < rows.length; k += 50) { await sb.from('champions_cup_members').upsert(rows.slice(k, k+50), { onConflict: 'entry_id' }); }
+            /* حذف من خرج من الدوريات (فقط إذا نجح جلب كل الدوريات) */
+            if (failed === 0 && membersArr.length >= 150) {
+                var ids = membersArr.map(function(m) { return m.entry_id; });
+                var del = await sb.from('champions_cup_members').delete().not('entry_id', 'in', '(' + ids.join(',') + ')');
+                if (del.error) ccLog('stale delete failed', del.error.message);
+            }
+            if (failed === 0) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
         } catch(e) { ccLog('Supabase sync error', e); }
     }
-    ccState.members = allMembers;
-    ccState._cachedMembers = membersArr; 
+    if (membersArr.length > 0) { ccState.members = allMembers; ccState._cachedMembers = membersArr; }
     ccState.loading = false;
     return { ok: true, count: membersArr.length };
 }

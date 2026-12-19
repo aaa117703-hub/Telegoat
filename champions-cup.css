@@ -1423,3 +1423,5 @@
 .cc-list-item.is-bench { background: rgba(245,158,11,0.15); border-color: var(--amber-500, #F59E0B); }
 .cc-list-name { font-size: 13px; font-weight: 800; color: #fff; }
 .cc-list-pts { font-size: 13px; font-weight: 900; color: var(--purple-300, #A78BFA); }
+
+.cc-card.cc-swap-sel{outline:2px solid #A78BFA;outline-offset:2px;transform:scale(1.07);box-shadow:0 0 14px #7C3AEDaa;}
