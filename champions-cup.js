@@ -62,6 +62,29 @@ var ccState = {
     _currentGWPoints: 0
 };
 
+
+/* ========== دوريات مخصصة من الأدمن (leagues-admin.js) ========== */
+window.ccGetLeagueList = function() {
+    return CC_TEAMS_LIST.map(function(c) { return { name: CC_TEAM_NAMES[c] || c, id: CC_LEAGUES[c] }; });
+};
+window.ccApplyLeagueOverrides = function(list) {
+    (list || []).forEach(function(o) {
+        var code = null;
+        Object.keys(CC_TEAM_NAMES).forEach(function(c) { if (String(CC_TEAM_NAMES[c]).toLowerCase() === String(o.name).toLowerCase()) code = c; });
+        if (!code) {
+            var base = ('X' + String(o.name).replace(/[^A-Za-z0-9]/g, '').toUpperCase()).slice(0, 4) || 'XNEW', k = 0;
+            code = base;
+            while (CC_LEAGUES[code]) { k++; code = base.slice(0, 3) + k; }
+            CC_TEAM_NAMES[code] = o.name;
+            CC_TEAMS_LIST.push(code);
+            var h = 0; for (var i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) % 1000;
+            CC_PINS[code] = '2' + String(h).padStart(2, '0') + '2';
+            if (CC_PINS[code].length !== 4) CC_PINS[code] = '2' + String(h % 100).padStart(2, '0') + '2';
+        }
+        CC_LEAGUES[code] = o.id;
+    });
+};
+
 /* ========== HELPERS ========== */
 function ccLog() { var args = Array.prototype.slice.call(arguments); args.unshift('[CC]'); console.log.apply(console, args); }
 function ccGetSb() { return window.sbClient || null; }
@@ -851,6 +874,8 @@ async function ccSyncMembers(force) {
 }
 
 async function ccInit() {
+    try { if (typeof window.tgLoadLeagueOverrides === 'function') window.ccApplyLeagueOverrides(await window.tgLoadLeagueOverrides()); } catch (e) {}
+    var lgBtn = document.getElementById('ccLeaguesBtn'); if (lgBtn) lgBtn.style.display = (typeof isAdmin === 'function' && isAdmin()) ? 'flex' : 'none';
     ccState.currentRound = (typeof currentRound !== 'undefined') ? currentRound : 1;
     await ccFetchFplBootstrap(); 
     

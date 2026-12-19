@@ -658,6 +658,16 @@ async function clubsSyncFromFpl(force) {
         const alias = { 'Coventry': 'Coventry City', 'Hull': 'Hull City', 'Ipswich': 'Ipswich Town', 'Leeds': 'Leeds United', 'Tottenham': 'Spurs', "Nott'm Forest": 'Nottingham Forest' };
         const API = 'https://fpl-api.aaa117703.workers.dev';
         const ADMIN_ID = 2984723;
+        try {
+            const ov = (typeof tgLoadLeagueOverrides === 'function') ? await tgLoadLeagueOverrides() : [];
+            ov.forEach(function (o) {
+                Object.keys(CLUBS_FPL_LEAGUES).forEach(function (cd) {
+                    let nm = (typeof teamsMap !== 'undefined' && teamsMap[cd]) ? teamsMap[cd].name : cd;
+                    nm = alias[nm] || nm;
+                    if (String(nm).toLowerCase() === String(o.name).toLowerCase()) CLUBS_FPL_LEAGUES[cd] = o.id;
+                });
+            });
+        } catch (e) {}
         const codes = Object.keys(CLUBS_FPL_LEAGUES);
         const rows = [], upd = {}, cand = {}, perClub = {};
         for (let i = 0; i < codes.length; i++) {
