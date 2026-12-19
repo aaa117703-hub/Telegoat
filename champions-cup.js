@@ -352,6 +352,29 @@ async function ccPromptPin(teamCode) {
 }
 
 
+
+/* مديرو النادي الحاليون مباشرة من دوريه (13 مدير) — طلب واحد عند فتح النادي */
+async function ccRefreshTeamMembers(teamCode) {
+    try {
+        var res = await Promise.race([ccFetch(CC_WORKER + '/?type=league&id=' + CC_LEAGUES[teamCode], 8000), new Promise(function(r) { setTimeout(function() { r(null); }, 6000); })]);
+        if (!res) return false;
+        if (!res.ok) return false;
+        var j = await res.json();
+        var d = (j && j.data && !Array.isArray(j.data) && j.data.standings) ? j.data : j;
+        if (!(d && d.standings && d.standings.results)) return false;
+        var adminE = (d.league && d.league.admin_entry) || null;
+        var live = {};
+        function add(m) { if (m && m.entry !== CC_ADMIN_ID && m.entry !== adminE) live[m.entry] = { entry_id: m.entry, player_name: m.player_name, entry_name: m.entry_name, total: m.total || 0, event_total: m.event_total || 0, teams: [teamCode] }; }
+        d.standings.results.forEach(add);
+        ((d.new_entries && d.new_entries.results) || []).forEach(add);
+        var arr = Object.keys(live).map(function(k) { return live[k]; });
+        if (arr.length === 0) return false;
+        var cache = (ccState._cachedMembers || []).filter(function(m) { return !(m.teams && m.teams.indexOf(teamCode) !== -1) && !live[m.entry_id]; });
+        ccState._cachedMembers = cache.concat(arr);
+        return true;
+    } catch (e) { return false; }
+}
+
 /* ========== AUTO SQUAD + SWAP ========== */
 function ccTeamMembersOf(allMembers, teamCode) {
     return (allMembers || []).filter(function(m) { return m.teams && m.teams.indexOf(teamCode) !== -1; });
@@ -437,6 +460,7 @@ async function ccOpenTeam(teamCode) {
             ccState._cachedMembers = allMembers;
         }
 
+        if (await ccRefreshTeamMembers(teamCode)) allMembers = ccState._cachedMembers;
         var fixed = ccAutoSquad(teamCode, allMembers, squad);
         ccState._currentGWPoints = 0;
         ccRenderPitchUI(teamCode, allMembers, fixed, false, 0);
@@ -473,6 +497,7 @@ async function ccOpenSquadEditor(teamCode) {
         ccState._cachedMembers = allMembers;
     }
     
+    if (await ccRefreshTeamMembers(teamCode)) allMembers = ccState._cachedMembers;
     var fixed = ccAutoSquad(teamCode, allMembers, squad);
     var starters = fixed.starters, bench = fixed.bench, bonus = fixed.bonus;
     ccState._swapSel = null;
