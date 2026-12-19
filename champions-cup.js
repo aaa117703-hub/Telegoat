@@ -413,27 +413,44 @@ async function ccOpenTeam(teamCode) {
     var modal = document.getElementById('ccModal');
     var sb = ccGetSb();
     if (!modal || !sb) return;
+    ccState._currentEdit = null;
     modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">Loading Squad...</div></div>';
     modal.classList.add('show');
-    
-    await ccFetchFplBootstrap();
-    
-    var { data: squad } = await sb.from('champions_cup_squads').select('*').eq('team', teamCode).eq('round', ccState.currentRound).maybeSingle();
-    if (!squad) {
-        var { data: prevSquads } = await sb.from('champions_cup_squads').select('*').eq('team', teamCode).lt('round', ccState.currentRound).order('round', { ascending: false }).limit(1);
-        if (prevSquads && prevSquads.length > 0) squad = prevSquads[0];
-    }
+    try {
+        /* لا ننتظر الشبكة الثقيلة قبل فتح الشاشة */
+        ccFetchFplBootstrap().catch(function() {});
 
-    var allMembers = ccState._cachedMembers || [];
-    if (allMembers.length === 0) {
-        var res = await sb.from('champions_cup_members').select('*');
-        allMembers = res.data || [];
-        ccState._cachedMembers = allMembers;
+        var squad = null;
+        try {
+            var r1 = await sb.from('champions_cup_squads').select('*').eq('team', teamCode).eq('round', ccState.currentRound).maybeSingle();
+            squad = r1.data || null;
+            if (!squad) {
+                var r2 = await sb.from('champions_cup_squads').select('*').eq('team', teamCode).lt('round', ccState.currentRound).order('round', { ascending: false }).limit(1);
+                if (r2.data && r2.data.length > 0) squad = r2.data[0];
+            }
+        } catch (e) { ccLog('squad load failed', e); }
+
+        var allMembers = ccState._cachedMembers || [];
+        if (allMembers.length === 0 || ccTeamMembersOf(allMembers, teamCode).length === 0) {
+            var res = await sb.from('champions_cup_members').select('*');
+            allMembers = res.data || [];
+            ccState._cachedMembers = allMembers;
+        }
+
+        var fixed = ccAutoSquad(teamCode, allMembers, squad);
+        ccState._currentGWPoints = 0;
+        ccRenderPitchUI(teamCode, allMembers, fixed, false, 0);
+
+        /* النقاط الحيّة تُحسب بالخلفية وتُحدَّث لاحقاً */
+        ccCalculateTeamCurrentPoints(teamCode, fixed).then(function(pts) {
+            ccState._currentGWPoints = pts;
+            var stillOpen = modal.classList.contains('show') && modal.querySelector('.cc-modal-title') && modal.querySelector('.cc-modal-title').textContent.indexOf(CC_TEAM_NAMES[teamCode]) === 0 && modal.textContent.indexOf('Select Squad') === -1 && !ccState._currentEdit;
+            if (stillOpen) ccRenderPitchUI(teamCode, allMembers, fixed, false, pts);
+        }).catch(function() {});
+    } catch (e) {
+        ccLog('open team failed', e);
+        modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">تعذّر فتح التشكيلة<br><button class="cc-action-btn" onclick="ccOpenTeam(\'' + teamCode + '\')">إعادة المحاولة</button><button class="cc-action-btn" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')">إغلاق</button></div></div>';
     }
-    
-    var gwPoints = await ccCalculateTeamCurrentPoints(teamCode, squad);
-    ccState._currentGWPoints = gwPoints;
-    ccRenderPitchUI(teamCode, allMembers, ccAutoSquad(teamCode, allMembers, squad), false, gwPoints);
 }
 
 async function ccOpenSquadEditor(teamCode) {
@@ -467,9 +484,7 @@ async function ccOpenSquadEditor(teamCode) {
         bonus: bonus
     };
     
-    var gwPoints = await ccCalculateTeamCurrentPoints(teamCode, squad);
-    ccState._currentGWPoints = gwPoints;
-    ccRenderPitchUI(teamCode, allMembers, null, true, gwPoints);
+    ccRenderPitchUI(teamCode, allMembers, null, true, ccState._currentGWPoints || 0);
 }
 
 function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
