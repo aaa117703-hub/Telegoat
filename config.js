@@ -56,7 +56,15 @@ function fetchWithTimeout(url, options, timeoutMs) {
 const MANAGERS_CACHE_KEY = 'fpl_managers_cache_v1';
 const MANAGERS_CACHE_TTL = 6 * 60 * 60 * 1000;
 const MANAGERS_WORKER_URL = 'https://telegoat-api.aa1623165.workers.dev';
-const FPL_LEAGUES = [369450, 369537, 369291, 369578, 369606, 369638, 369673, 369721, 369745, 369770, 369795, 369827, 369850, 370310, 369942, 369961, 369987, 370008, 370048, 370074];
+/* ===== مصدر واحد لأرقام دوريات الأندية (عدّل هنا فقط) ===== */
+window.TG_LEAGUE_MAP = {
+    'ARS': 369450, 'AVL': 369537, 'BOU': 369291, 'BRE': 369578,
+    'BHA': 369606, 'CHE': 369638, 'COV': 369673, 'CRY': 369721,
+    'EVE': 369745, 'FUL': 369770, 'HUL': 369795, 'IPS': 369827,
+    'LEE': 369850, 'LIV': 370310, 'MCI': 369942, 'MUN': 369961,
+    'NEW': 369987, 'NOT': 370008, 'SUN': 370048, 'TOT': 370074
+};
+const FPL_LEAGUES = Object.keys(window.TG_LEAGUE_MAP).map(function(k){return window.TG_LEAGUE_MAP[k];});
 
 let _managersCache = null;
 let _managersLoading = null;

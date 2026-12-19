@@ -11,13 +11,7 @@
     var CACHE_TTL = 24 * 60 * 60 * 1000;
 
     /* ليغ كل نادي (نفس أرقام الكأس القديم) */
-    var CLUB_LEAGUES = {
-        'ARS': 369450, 'AVL': 369537, 'BOU': 369291, 'BRE': 369578,
-        'BHA': 369606, 'CHE': 369638, 'COV': 369673, 'CRY': 369721,
-        'EVE': 369745, 'FUL': 369770, 'HUL': 369795, 'IPS': 369827,
-        'LEE': 369850, 'LIV': 370310, 'MCI': 369942, 'MUN': 369961,
-        'NEW': 369987, 'NOT': 370008, 'SUN': 370048, 'TOT': 370074
-    };
+    var CLUB_LEAGUES = Object.assign({}, window.TG_LEAGUE_MAP);
     window.TG_CLUB_LEAGUES = CLUB_LEAGUES;
 
     /* ---------- القمصان: اسم/كود → ملف ---------- */
