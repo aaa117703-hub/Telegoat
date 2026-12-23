@@ -490,7 +490,8 @@ async function ccOpenTeam(teamCode) {
         }).catch(function() {});
     } catch (e) {
         ccLog('open team failed', e);
-        modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">تعذّر فتح التشكيلة<br><button class="cc-action-btn" onclick="ccOpenTeam(\'' + teamCode + '\')">إعادة المحاولة</button><button class="cc-action-btn" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')">إغلاق</button></div></div>';
+        var errTxt = String((e && e.message) || e || '').replace(/[<>&]/g, '').slice(0, 120);
+        modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">تعذّر فتح التشكيلة<br><small style="opacity:.7;direction:ltr;display:block;margin:6px 0">' + errTxt + '</small><button class="cc-action-btn" onclick="ccOpenTeam(\'' + teamCode + '\')">إعادة المحاولة</button><button class="cc-action-btn" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')">إغلاق</button></div></div>';
     }
 }
 
@@ -557,7 +558,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         bonus = [];
     }
 
-    var teamMembers = (allMembers || []).filter(function(m) { return m.teams.includes(teamCode); });
+    var teamMembers = (allMembers || []).filter(function(m) { return m && Array.isArray(m.teams) && m.teams.indexOf(teamCode) !== -1; });
     var membersMap = {};
     teamMembers.forEach(function(m) { membersMap[m.entry_id] = m; });
 
@@ -671,7 +672,7 @@ async function ccOpenSelectionList(teamCode) {
         ccState._cachedMembers = allMembers;
     }
     
-    var teamMembers = allMembers.filter(function(m) { return m.teams.includes(teamCode); });
+    var teamMembers = allMembers.filter(function(m) { return m && Array.isArray(m.teams) && m.teams.indexOf(teamCode) !== -1; });
     var state = ccState._currentEdit;
     
     // ✅ تصحيح الخطأ هنا: استخدام ccBackToPitch بدلاً من ccRenderPitchUI
