@@ -954,7 +954,7 @@ async function csOpenMoveModalInner(moveType) {
     modal.className = 'cs-modal show';
     modal.innerHTML = '<div class="cs-modal-box"><button type="button" class="cs-modal-close" onclick="csCloseMoveModal()">✕</button><div class="cs-loading">' +
         '<div class="cs-spinner"></div>' +
-        '<div>Loading...</div></div></div>';
+        '<div>جارٍ التحميل...</div></div></div>';
     document.body.appendChild(modal);
 
     modal.addEventListener('click', function (e) { if (e.target === modal) csCloseMoveModal(); });

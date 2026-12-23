@@ -785,7 +785,7 @@ async function champCaptainsRenderLineup() {
     container.innerHTML =
         '<div class="champ-captains-loading">' +
             '<div class="champ-captains-spinner"></div>' +
-            '<div>Loading...</div>' +
+            '<div>جارٍ التحميل...</div>' +
         '</div>';
 
     try {

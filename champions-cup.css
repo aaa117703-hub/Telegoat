@@ -1425,3 +1425,24 @@
 .cc-list-pts { font-size: 13px; font-weight: 900; color: var(--purple-300, #A78BFA); }
 
 .cc-card.cc-swap-sel{outline:2px solid #A78BFA;outline-offset:2px;transform:scale(1.07);box-shadow:0 0 14px #7C3AEDaa;}
+
+/* ===== Phase 2: classes بدل inline styles في champions-cup.js ===== */
+.cc-deadline-bar { text-align:center; padding:8px; border-radius:8px; margin-bottom:10px; font-weight:900; font-size:13px; }
+.cc-deadline-bar.locked { background:rgba(239,68,68,0.2); color:#EF4444; border:1px solid #EF4444; }
+.cc-deadline-bar.open { background:rgba(16,185,129,0.15); color:#10B981; border:1px solid #10B981; font-size:12px; }
+.cc-err-detail { display:block; margin:6px 0; opacity:.7; direction:ltr; font-size:11px; }
+.tg-error .cc-action-btn { margin-top:8px; }
+.cc-card[data-swap] { cursor:pointer; }
+.cc-shirt-ghost { opacity:.3; }
+.cc-card-empty.is-clickable { cursor:pointer; }
+.cc-card-empty.is-static { cursor:default; opacity:.6; }
+.cc-bonus-title { margin-top:20px; color:var(--cup-cyan-light, var(--purple-300)); }
+.cc-bonus-wrap { gap:10px; flex-wrap:wrap; justify-content:flex-start; }
+.cc-card.cc-card-bonus { border:1px solid var(--cup-cyan, #06B6D4); }
+.cc-swap-hint { text-align:center; color:var(--cup-cyan-light, #A78BFA); font-weight:800; font-size:12px; margin-top:10px; }
+.cc-locked-note { text-align:center; color:#EF4444; font-weight:900; margin-top:20px; font-size:14px; }
+.cc-action-btn.cc-mt { margin-top:15px !important; }
+.cc-modal-body.cc-modal-body-flush { padding:0; }
+.cc-search-ico { color:#A1A1B5; }
+#ccModal .cc-modal-header { background: linear-gradient(135deg, var(--cup-cyan-dark, #0891B2) 0%, #0E4F63 100%); }
+#ccModal .cc-modal-title { color: #fff; }

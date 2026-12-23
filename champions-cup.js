@@ -112,7 +112,7 @@ function ccRenderDeadlineBar(round) {
     var now = new Date();
     
     if (now > deadline) {
-        return '<div style="background:rgba(239,68,68,0.2);color:#EF4444;text-align:center;padding:8px;border-radius:8px;margin-bottom:10px;font-weight:900;font-size:13px;border:1px solid #EF4444;">🔒 انتهى وقت التعديل لهذه الجولة</div>';
+        return '<div class="cc-deadline-bar locked">🔒 انتهى وقت التعديل لهذه الجولة</div>';
     }
     
     var diff = deadline - now;
@@ -127,7 +127,7 @@ function ccRenderDeadlineBar(round) {
     
     var formattedDate = deadline.toLocaleString('ar-EG', { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
     
-    return '<div style="background:rgba(16,185,129,0.15);color:#10B981;text-align:center;padding:8px;border-radius:8px;margin-bottom:10px;font-weight:900;font-size:12px;border:1px solid #10B981;">⏳ متبقي ' + timeStr + ' (الديدلاين: ' + formattedDate + ')</div>';
+    return '<div class="cc-deadline-bar open">⏳ متبقي ' + timeStr + ' (الديدلاين: ' + formattedDate + ')</div>';
 }
 
 /* ========== FETCH LAST 5 GWs ========== */
@@ -429,7 +429,7 @@ window.ccSwapTap = function(kind, idx, teamCode) {
 async function ccRenderTeamsGrid() {
     var container = document.getElementById('ccTeamsGrid');
     if (!container) return;
-    container.innerHTML = '<div class="cc-loading">Loading Teams...</div>';
+    container.innerHTML = '<div class="cc-loading">جارٍ تحميل الأندية...</div>';
     var sb = ccGetSb();
     var { data: members } = await sb.from('champions_cup_members').select('*');
     
@@ -454,7 +454,7 @@ async function ccOpenTeam(teamCode) {
     var sb = ccGetSb();
     if (!modal || !sb) return;
     ccState._currentEdit = null;
-    modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">Loading Squad...</div></div>';
+    modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">جارٍ تحميل التشكيلة...</div></div>';
     modal.classList.add('show');
     try {
         /* لا ننتظر الشبكة الثقيلة قبل فتح الشاشة */
@@ -485,13 +485,13 @@ async function ccOpenTeam(teamCode) {
         /* النقاط الحيّة تُحسب بالخلفية وتُحدَّث لاحقاً */
         ccCalculateTeamCurrentPoints(teamCode, fixed).then(function(pts) {
             ccState._currentGWPoints = pts;
-            var stillOpen = modal.classList.contains('show') && modal.querySelector('.cc-modal-title') && modal.querySelector('.cc-modal-title').textContent.indexOf(CC_TEAM_NAMES[teamCode]) === 0 && modal.textContent.indexOf('Select Squad') === -1 && !ccState._currentEdit;
+            var stillOpen = modal.classList.contains('show') && modal.querySelector('.cc-modal-title') && modal.querySelector('.cc-modal-title').textContent.indexOf(CC_TEAM_NAMES[teamCode]) === 0 && modal.textContent.indexOf('اختيار التشكيلة') === -1 && !ccState._currentEdit;
             if (stillOpen) ccRenderPitchUI(teamCode, allMembers, fixed, false, pts);
         }).catch(function() {});
     } catch (e) {
         ccLog('open team failed', e);
         var errTxt = String((e && e.message) || e || '').replace(/[<>&]/g, '').slice(0, 120);
-        modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">تعذّر فتح التشكيلة<br><small style="opacity:.7;direction:ltr;display:block;margin:6px 0">' + errTxt + '</small><button class="cc-action-btn" onclick="ccOpenTeam(\'' + teamCode + '\')">إعادة المحاولة</button><button class="cc-action-btn" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')">إغلاق</button></div></div>';
+        modal.innerHTML = '<div class="cc-modal-box"><div class="tg-error">تعذّر فتح التشكيلة<small class="cc-err-detail">' + errTxt + '</small><button class="cc-action-btn" onclick="ccOpenTeam(\'' + teamCode + '\')">إعادة المحاولة</button><button class="cc-action-btn" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')">إغلاق</button></div></div>';
     }
 }
 
@@ -569,18 +569,18 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
 
     function createCard(id, isBonus, isGK, kind, idx) {
         var canSwap = isEdit && !deadlinePassed && kind;
-        var swapAttr = canSwap ? ' onclick="ccSwapTap(\'' + kind + '\',' + idx + ',\'' + teamCode + '\')" style="cursor:pointer;"' : '';
+        var swapAttr = canSwap ? ' onclick="ccSwapTap(\'' + kind + '\',' + idx + ',\'' + teamCode + '\')" data-swap="1"' : '';
         var selCls = (canSwap && ccState._swapSel && ccState._swapSel.kind === kind && ccState._swapSel.idx === idx) ? ' cc-swap-sel' : '';
         var shirtUrl = isGK ? './gk-shirt.png' : getShirt(teamName);
         
         if (!id) {
             var onClickAction = canSwap ? 'onclick="ccSwapTap(\'' + kind + '\',' + idx + ',\'' + teamCode + '\')"' : ((isEdit && !deadlinePassed) ? 'onclick="ccOpenSelectionList(\'' + teamCode + '\')"' : '');
-            var pointerStyle = (isEdit && !deadlinePassed) ? 'cursor:pointer;' : 'cursor:default; opacity:0.6;';
-            var emptyShirtHtml = shirtUrl ? '<img src="' + shirtUrl + '" style="opacity:0.3;" onerror="this.style.display=\'none\'">' : '<div class="cc-plus-icon">' + ((isEdit && !deadlinePassed) ? '+' : '-') + '</div>';
+            var pointerCls = (isEdit && !deadlinePassed) ? ' is-clickable' : ' is-static';
+            var emptyShirtHtml = shirtUrl ? '<img class="cc-shirt-ghost" src="' + shirtUrl + '" onerror="this.style.display=\'none\'">' : '<div class="cc-plus-icon">' + ((isEdit && !deadlinePassed) ? '+' : '-') + '</div>';
             
-            return '<div class="cc-card cc-card-empty" style="' + pointerStyle + '" ' + onClickAction + '>' +
+            return '<div class="cc-card cc-card-empty' + pointerCls + '" ' + onClickAction + '>' +
                 '<div class="cc-card-shirt">' + emptyShirtHtml + '</div>' +
-                '<div class="cc-card-name">' + ((isEdit && !deadlinePassed) ? 'Select' : 'Empty') + '</div>' +
+                '<div class="cc-card-name">' + ((isEdit && !deadlinePassed) ? 'اختر' : 'فارغ') + '</div>' +
                 '<div class="cc-card-points">-</div>' +
             '</div>';
         }
@@ -593,7 +593,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         return '<div class="cc-card' + selCls + '"' + swapAttr + '><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + ccEscapeHTML(m.entry_name || m.player_name).substring(0,10) + '</div><div class="cc-card-points">' + pts + '</div></div>';
     }
 
-    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + teamName + (isEdit ? ' — Edit' : '') + '</div><button class="cc-modal-close" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body">';
+    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + teamName + (isEdit ? ' — تعديل' : '') + '</div><button class="cc-modal-close" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body">';
 
     html += ccRenderDeadlineBar(ccState.currentRound);
 
@@ -607,8 +607,8 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         '</div>';
 
     if (starters.length === 0 && !isEdit) {
-        html += '<div class="cc-empty">No squad selected for this round.</div>';
-        if (typeof isAdmin === 'function' && isAdmin() && !deadlinePassed) { html += '<button class="cc-action-btn" onclick="ccOpenSquadEditor(\'' + teamCode + '\')">Edit Squad</button>'; }
+        html += '<div class="tg-empty cc-empty">لم يتم اختيار تشكيلة لهذه الجولة.</div>';
+        if (typeof isAdmin === 'function' && isAdmin() && !deadlinePassed) { html += '<button class="cc-action-btn" onclick="ccOpenSquadEditor(\'' + teamCode + '\')">تعديل التشكيلة</button>'; }
     } else {
         html += '<div class="cc-pitch-wrapper"><div class="cc-pitch"><div class="cc-pitch-top-white"></div>';
         if (teamLogo) { html += '<div class="cc-team-logo-top"><img src="./' + teamLogo + '"></div>'; }
@@ -621,11 +621,11 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         html += '</div></div></div>';
 
         if (bench.length > 0) {
-            html += '<div class="cc-bench-wrapper"><div class="cc-bench-title">BENCH</div><div class="cc-bench-row">' + bench.map(function(id, i) { return createCard(id, false, false, 'bench', i); }).join('') + '</div></div>';
+            html += '<div class="cc-bench-wrapper"><div class="cc-bench-title">الدكة</div><div class="cc-bench-row">' + bench.map(function(id, i) { return createCard(id, false, false, 'bench', i); }).join('') + '</div></div>';
         }
         if (bonus.length > 0) {
             var fplData = ccState.fplData;
-            html += '<div class="cc-section-title" style="margin-top:20px;color:var(--purple-300);">BONUS PLAYERS</div><div class="cc-bench-row" style="gap:10px;flex-wrap:wrap;justify-content:flex-start;">';
+            html += '<div class="cc-section-title cc-bonus-title">لاعبو البونص</div><div class="cc-bench-row cc-bonus-wrap">';
             bonus.forEach(function(bonusId) {
                 var el = fplData ? fplData.elements.find(function(e) { return e.id === bonusId; }) : null;
                 if (el) {
@@ -633,27 +633,27 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
                     var mappedName = FPL_TO_LOCAL_TEAM[teamObj.name] || teamObj.name;
                     var shirtUrl = getShirt(mappedName);
                     var shirtHtml = shirtUrl ? '<img src="' + shirtUrl + '">' : '<img src="https://resources.premierleague.com/premierleague/badges/70/t' + teamObj.code + '.png">';
-                    html += '<div class="cc-card" style="border:1px solid #7C3AED;"><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + el.web_name + '</div><div class="cc-card-points">' + (el.total_points || 0) + '</div></div>';
+                    html += '<div class="cc-card cc-card-bonus"><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + el.web_name + '</div><div class="cc-card-points">' + (el.total_points || 0) + '</div></div>';
                 }
             });
             html += '</div>';
         }
         
-        if (isEdit && !deadlinePassed) { html += '<div style="text-align:center;color:#A78BFA;font-weight:800;font-size:12px;margin-top:10px;">اضغط لاعباً ثم لاعباً آخر للتبديل بينهما (أساسي ⇄ دكة)</div>'; }
+        if (isEdit && !deadlinePassed) { html += '<div class="cc-swap-hint">اضغط لاعباً ثم لاعباً آخر للتبديل بينهما (أساسي ⇄ دكة)</div>'; }
         if (isEdit) {
             if (deadlinePassed) {
-                html += '<div style="text-align:center; color:#EF4444; font-weight:900; margin-top:20px; font-size:14px;">🔒 لا يمكنك الحفظ، انتهى وقت التعديل.</div>';
+                html += '<div class="cc-locked-note">🔒 لا يمكنك الحفظ، انتهى وقت التعديل.</div>';
             } else {
                 html += '<div class="cc-actions-area">';
-                html += '<button class="cc-action-btn" onclick="ccOpenSelectionList(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-users"></span> Open Player List</button>';
-                html += '<button class="cc-action-btn bonus" onclick="ccOpenBonusModal(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-star"></span> Select Bonus Players</button>';
-                html += '<button class="cc-action-btn save" onclick="ccSaveSquad(\'' + teamCode + '\')"><span class="tg-icon tg-icon-sm tg-icon-check"></span> Save Squad</button></div>';
+                html += '<button class="cc-action-btn" onclick="ccOpenSelectionList(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-users"></span> فتح قائمة اللاعبين</button>';
+                html += '<button class="cc-action-btn bonus" onclick="ccOpenBonusModal(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-star"></span> اختيار لاعبي البونص</button>';
+                html += '<button class="cc-action-btn save" onclick="ccSaveSquad(\'' + teamCode + '\')"><span class="tg-icon tg-icon-sm tg-icon-check"></span> حفظ التشكيلة</button></div>';
             }
         } else {
             if (typeof isAdmin === 'function' && isAdmin()) { 
-                if(!deadlinePassed) html += '<button class="cc-action-btn" style="margin-top:15px;" onclick="ccOpenSquadEditor(\'' + teamCode + '\')">Edit Squad</button>'; 
+                if(!deadlinePassed) html += '<button class="cc-action-btn cc-mt" onclick="ccOpenSquadEditor(\'' + teamCode + '\')">تعديل التشكيلة</button>'; 
             } else {
-                if(!deadlinePassed) html += '<button class="cc-action-btn" style="margin-top:15px;" onclick="ccPromptPin(\'' + teamCode + '\')">Edit Squad</button>'; 
+                if(!deadlinePassed) html += '<button class="cc-action-btn cc-mt" onclick="ccPromptPin(\'' + teamCode + '\')">تعديل التشكيلة</button>'; 
             }
         }
     }
@@ -676,7 +676,7 @@ async function ccOpenSelectionList(teamCode) {
     var state = ccState._currentEdit;
     
     // ✅ تصحيح الخطأ هنا: استخدام ccBackToPitch بدلاً من ccRenderPitchUI
-    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + CC_TEAM_NAMES[teamCode] + ' — Select Squad</div><button class="cc-modal-close" onclick="ccBackToPitch(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body"><div class="cc-list-container">';
+    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + CC_TEAM_NAMES[teamCode] + ' — اختيار التشكيلة</div><button class="cc-modal-close" onclick="ccBackToPitch(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body"><div class="cc-list-container">';
     
     teamMembers.forEach(function(m) {
         var isStarter = state.starters.includes(m.entry_id);
@@ -686,7 +686,7 @@ async function ccOpenSelectionList(teamCode) {
     });
     
     // ✅ تصحيح الخطأ هنا: استخدام ccBackToPitch للرجوع
-    html += '</div><button class="cc-action-btn" style="margin-top:15px;" onclick="ccBackToPitch(\''+teamCode+'\')">Done</button></div></div>';
+    html += '</div><button class="cc-action-btn cc-mt" onclick="ccBackToPitch(\''+teamCode+'\')">تم</button></div></div>';
     document.getElementById('ccModal').innerHTML = html;
 }
 
@@ -719,7 +719,7 @@ async function ccOpenBonusModal(teamCode) {
     var fplData = await ccFetchFplBootstrap();
     if (!fplData) return alert('FPL Data not loaded');
     var modal = document.getElementById('ccModal');
-    modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">Loading Bonus Players...</div></div>';
+    modal.innerHTML = '<div class="cc-modal-box"><div class="cc-loading">جارٍ تحميل لاعبي البونص...</div></div>';
     var step = ccState._bonusStep;
     var title = step === 0 ? 'Bonus 1 (Not Top 6 & Promoted)' : 'Bonus 2 (Promoted Only)';
     var recentGWs = await ccFetchLast5GWs(ccState.currentRound);
@@ -753,7 +753,7 @@ async function ccOpenBonusModal(teamCode) {
     });
 
     // ✅ تصحيح الخطأ هنا: استخدام ccBackToPitch للرجوع
-    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + title + '</div><button class="cc-modal-close" onclick="ccBackToPitch(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body" style="padding:0;"><div class="cc-bonus-container"><div class="cc-bonus-search"><span class="tg-icon tg-icon-sm tg-icon-search" style="color:#A1A1B5;"></span><input type="text" id="ccBonusSearch" placeholder="Search player..." oninput="ccFilterBonusList(this.value)"></div><div class="cc-bonus-list-wrapper" id="ccBonusListWrapper">' + listHtml + '</div></div></div></div>';
+    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + title + '</div><button class="cc-modal-close" onclick="ccBackToPitch(\''+teamCode+'\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body cc-modal-body-flush"><div class="cc-bonus-container"><div class="cc-bonus-search"><span class="tg-icon tg-icon-sm tg-icon-search cc-search-ico"></span><input type="text" id="ccBonusSearch" placeholder="ابحث عن لاعب..." oninput="ccFilterBonusList(this.value)"></div><div class="cc-bonus-list-wrapper" id="ccBonusListWrapper">' + listHtml + '</div></div></div></div>';
     modal.innerHTML = html;
 }
 

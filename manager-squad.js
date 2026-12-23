@@ -254,9 +254,9 @@ async function openSquadModal(entryId, managerName){
             closeBtnHTML() +
             '<div class="squad-modal-title">' +
                 '<div class="squad-modal-manager">' + escapeHTML(managerName || 'Squad') + '</div>' +
-                '<div class="squad-modal-subtitle">Loading...</div>' +
+                '<div class="squad-modal-subtitle">جارٍ التحميل...</div>' +
             '</div>' +
-            '<div class="squad-loading"><div class="spinner"></div><div>Loading squad...</div></div>' +
+            '<div class="squad-loading"><div class="spinner"></div><div>جارٍ تحميل التشكيلة...</div></div>' +
         '</div>';
 
     modal.classList.add('show');
@@ -361,7 +361,7 @@ function attachSquadButton(){
 
     btn.addEventListener('click', async function(){
         const origHTML = btn.innerHTML;
-        btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div><span>Loading...</span>';
+        btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div><span>جارٍ التحميل...</span>';
         btn.disabled = true;
 
         try {

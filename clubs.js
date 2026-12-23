@@ -237,7 +237,7 @@ async function openClubPlayers(team) {
                 logoHtml +
                 '<div class="cp-header-info">' +
                     '<div class="cp-header-title">' + team + '</div>' +
-                    '<div class="cp-header-sub">Loading...</div>' +
+                    '<div class="cp-header-sub">جارٍ التحميل...</div>' +
                 '</div>' +
                 '<button class="cp-close" onclick="closeClubPlayers()"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button>' +
             '</div>' +

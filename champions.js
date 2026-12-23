@@ -3083,7 +3083,7 @@ async function loadChampions() {
     }
 
     container.innerHTML = '<div class="champions-empty">' +
-        xIcon('hourglass', 'duotone') + '<div>Loading...</div></div>';
+        xIcon('hourglass', 'duotone') + '<div>جارٍ التحميل...</div></div>';
 
     try {
         const [meta, draw, matches] = await Promise.all([

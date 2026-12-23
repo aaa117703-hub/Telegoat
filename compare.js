@@ -125,7 +125,7 @@ function cmpRenderResults(side, query) {
     if (!results) return;
 
     if (typeof statsAllManagers === 'undefined' || !statsAllManagers.length) {
-        results.innerHTML = '<div class="cmp-result-item">Loading...</div>';
+        results.innerHTML = '<div class="cmp-result-item">جارٍ التحميل...</div>';
         results.classList.add('show');
 
         if (typeof loadStats === 'function') loadStats();
