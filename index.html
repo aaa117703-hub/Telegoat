@@ -48,10 +48,12 @@ document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { pas
 @font-face{
     font-family:'SultanCustom';
     src:url('./Sultan.ttf') format('truetype');
+    font-display:swap;
 }
 @font-face{
     font-family:'EnglishCustom';
     src:url('./english-font.ttf') format('truetype');
+    font-display:swap;
 }
 
 :root{
@@ -813,7 +815,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <link rel="stylesheet" href="fpl-database.css?v=20261018">
 <link rel="stylesheet" href="manager-squad.css?v=20261018">
 <link rel="stylesheet" href="manager-hub.css?v=20261018">
-<link rel="stylesheet" href="theme.css?v=20261109">
+<link rel="stylesheet" href="theme.css?v=20261224">
 <link rel="stylesheet" href="charts.css?v=20261018">
 <link rel="stylesheet" href="splash.css?v=20261113">
 <link rel="stylesheet" href="compare.css?v=20261018">
@@ -822,7 +824,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <link rel="preload" as="image" href="./banner1.webp" fetchpriority="high">
 </head>
 
-<body>
+<body class="has-bottom-nav">
 
 <!-- ========== SPLASH SCREEN ========== -->
 <div id="splashScreen" class="splash-screen" aria-hidden="true">
@@ -1275,7 +1277,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <script src="matchweeks.js?v=2"></script>
 <script src="supabase.js?v=14"></script>
 <script src="carousel.js?v=6"></script>
-<script src="fixtures.js?v=46"></script>
+<script src="fixtures.js?v=47"></script>
 <script src="standings.js?v=9"></script>
 <script src="download.js?v=26"></script>
 <script src="players-teams.js?v=98"></script>
@@ -1333,6 +1335,27 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
     });
 })();
 </script>
+
+<nav class="tg-bottom-nav" aria-label="التنقل الرئيسي">
+  <button class="tg-bottom-nav-item active" data-tab="fixtures" onclick="switchTab('fixtures')">
+    <span class="tg-icon tg-icon-ball"></span><span>المواجهات</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="standings" onclick="switchTab('standings')">
+    <span class="tg-icon tg-icon-table"></span><span>الترتيب</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="totw" onclick="switchTab('totw')">
+    <span class="tg-icon tg-icon-squad"></span><span>التشكيلة</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="champions" onclick="switchTab('champions')">
+    <span class="tg-icon tg-icon-shield"></span><span>كأس Goat</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="cup" onclick="switchTab('cup')">
+    <span class="tg-icon tg-icon-trophy"></span><span>الدوري</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="stats" onclick="switchTab('stats')">
+    <span class="tg-icon tg-icon-chart"></span><span>إحصائيات</span>
+  </button>
+</nav>
 
 </body>
 </html>

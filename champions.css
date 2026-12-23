@@ -47,7 +47,7 @@
     );
 
     box-shadow:
-        inset 0 0 0 1.5px #8B5CF6,
+        inset 0 0 0 1.5px #EAB308,
         0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
@@ -60,36 +60,36 @@
 @keyframes champBtnShine{0%{left:-100%;}50%,100%{left:100%;}}
 
 .champ-admin-start{
-    background:linear-gradient(135deg,#5B21B6 0%,#4C1D95 100%);
+    background:linear-gradient(135deg,#854D0E 0%,#713F12 100%);
     color:#F5F3FF;
     box-shadow:
-        inset 0 0 0 1.5px #8B5CF6,
+        inset 0 0 0 1.5px #EAB308,
         0 6px 24px rgba(91,33,182,.5);
 }
 .champ-admin-start:hover{
     transform:translateY(-2px);
     box-shadow:
-        inset 0 0 0 1.5px #A78BFA,
+        inset 0 0 0 1.5px #FDE047,
         0 10px 32px rgba(91,33,182,.7);
 }
 
 .champ-admin-reset{
-    background:linear-gradient(135deg,#A78BFA 0%,#5B21B6 100%);
+    background:linear-gradient(135deg,#FDE047 0%,#854D0E 100%);
     color:#1A1A22;
     box-shadow:
-        inset 0 0 0 1.5px #2D1B4E,
-        0 6px 24px rgba(167,139,250,.5);
+        inset 0 0 0 1.5px #422006,
+        0 6px 24px rgba(234,179,8,.5);
 }
 .champ-admin-reset:hover{
     transform:translateY(-2px);
     box-shadow:
-        inset 0 0 0 1.5px #2D1B4E,
-        0 10px 32px rgba(167,139,250,.7);
+        inset 0 0 0 1.5px #422006,
+        0 10px 32px rgba(234,179,8,.7);
 }
 
 .champ-admin-btn:active{transform:translateY(0) scale(.98);}
-.champ-admin-btn i{font-size:18px;color:#A78BFA;}
-.champ-admin-reset i{color:#2D1B4E;}
+.champ-admin-btn i{font-size:18px;color:#FDE047;}
+.champ-admin-reset i{color:#422006;}
 
 .champ-admin-footer{
     display:flex;flex-direction:column;align-items:center;gap:12px;
@@ -100,7 +100,7 @@
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     padding:11px 22px;
     background:#24242E;
-    color:#A78BFA;
+    color:#FDE047;
     border:none;
     font-size:12px;
     font-weight:900;letter-spacing:0.8px;cursor:pointer;
@@ -116,27 +116,27 @@
         0 100%,
         0 8px
     );
-    box-shadow: inset 0 0 0 1.5px #8B5CF6;
+    box-shadow: inset 0 0 0 1.5px #EAB308;
 }
 .champ-admin-btn-small:hover{
     background:#2E2E3A;
     transform:translateY(-1px);
     box-shadow:
-        inset 0 0 0 1.5px #A78BFA,
-        0 4px 14px rgba(167,139,250,.4);
+        inset 0 0 0 1.5px #FDE047,
+        0 4px 14px rgba(234,179,8,.4);
 }
 .champ-admin-btn-small:active{transform:translateY(0) scale(.97);}
-.champ-admin-btn-small i{font-size:16px;color:#A78BFA;}
+.champ-admin-btn-small i{font-size:16px;color:#FDE047;}
 
 .champ-start-knockout-btn{
     display:flex;align-items:center;justify-content:center;gap:12px;
     width:100%;max-width:340px;margin:0 auto;padding:18px 32px;
-    background:linear-gradient(135deg,#A78BFA 0%,#5B21B6 100%);
+    background:linear-gradient(135deg,#FDE047 0%,#854D0E 100%);
     color:#1A1A22;
     border:none;
     font-family:'Cairo','Tajawal',sans-serif;font-size:16px;font-weight:900;
     letter-spacing:1px;cursor:pointer;transition:all .3s ease;
-    box-shadow: 0 8px 24px rgba(167,139,250,.5);
+    box-shadow: 0 8px 24px rgba(234,179,8,.5);
     -webkit-tap-highlight-color:transparent;outline:none;
     animation:champStartKnockoutPulse 2.4s ease-in-out infinite;
 
@@ -153,14 +153,14 @@
 }
 .champ-start-knockout-btn:hover{
     transform:translateY(-2px);
-    box-shadow: 0 12px 32px rgba(167,139,250,.7);
+    box-shadow: 0 12px 32px rgba(234,179,8,.7);
 }
 .champ-start-knockout-btn:active{transform:translateY(0) scale(0.97);}
-.champ-start-knockout-btn i{font-size:22px;color:#5B21B6;}
+.champ-start-knockout-btn i{font-size:22px;color:#854D0E;}
 
 @keyframes champStartKnockoutPulse{
-    0%,100%{box-shadow:0 8px 24px rgba(167,139,250,.5);}
-    50%{box-shadow:0 12px 36px rgba(167,139,250,.95),0 0 40px rgba(167,139,250,.5);}
+    0%,100%{box-shadow:0 8px 24px rgba(234,179,8,.5);}
+    50%{box-shadow:0 12px 36px rgba(234,179,8,.95),0 0 40px rgba(234,179,8,.5);}
 }
 
 .champ-admin-signature{
@@ -175,10 +175,10 @@
 /* 3) STATUS TEXT */
 .champions-status-text{
     margin-top:14px;margin-bottom:8px;font-size:13px;font-weight:800;
-    color:#A78BFA;letter-spacing:0.4px;text-align:center;
+    color:#FDE047;letter-spacing:0.4px;text-align:center;
 }
-.champions-status-text strong{color:#A78BFA;font-weight:900;}
-.champions-status-text i{font-size:16px;color:#A78BFA;vertical-align:middle;margin-inline-end:4px;}
+.champions-status-text strong{color:#FDE047;font-weight:900;}
+.champions-status-text i{font-size:16px;color:#FDE047;vertical-align:middle;margin-inline-end:4px;}
 
 /* 4) VIEW TABS */
 .champ-view-tabs{
@@ -191,7 +191,7 @@
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     padding:13px 20px;
     background:#24242E;
-    color:#A78BFA;
+    color:#FDE047;
     border:none;
     font-size:13px;font-weight:900;letter-spacing:0.8px;
     cursor:pointer;font-family:'Cairo','Tajawal',sans-serif;
@@ -211,18 +211,18 @@
 .champ-view-btn:hover{
     background:#2E2E3A;
     transform:translateY(-1px);
-    box-shadow: inset 0 0 0 1.5px #A78BFA;
+    box-shadow: inset 0 0 0 1.5px #FDE047;
 }
 .champ-view-btn:active{transform:translateY(0) scale(.97);}
 .champ-view-btn.active{
-    background:linear-gradient(135deg,#5B21B6 0%,#4C1D95 100%);
-    color:#A78BFA;
+    background:linear-gradient(135deg,#854D0E 0%,#713F12 100%);
+    color:#FDE047;
     box-shadow:
-        inset 0 0 0 1.5px #A78BFA,
+        inset 0 0 0 1.5px #FDE047,
         0 4px 14px rgba(91,33,182,.5);
 }
 .champ-view-btn i{font-size:17px;color:currentColor;}
-.champ-view-btn.active i{color:#A78BFA;}
+.champ-view-btn.active i{color:#FDE047;}
 
 .champ-view-panel{animation:champPanelFade .3s ease;}
 @keyframes champPanelFade{
@@ -232,13 +232,13 @@
 
 /* 5) SECTION TITLE */
 .champions-section-title{
-    font-size:16px;font-weight:900;color:#A78BFA;letter-spacing:2px;
+    font-size:16px;font-weight:900;color:#FDE047;letter-spacing:2px;
     text-transform:uppercase;margin-bottom:14px;padding:10px 14px;
     display:flex;align-items:center;gap:10px;
     background:linear-gradient(90deg,
-        rgba(139,92,246, 0.08) 0%,
+        rgba(234,179,8, 0.08) 0%,
         transparent 100%);
-    border-right:4px solid #8B5CF6;
+    border-right:4px solid #EAB308;
 
     clip-path: polygon(
         0 0,
@@ -248,13 +248,13 @@
         0 100%
     );
 }
-.champions-section-title i{font-size:20px;color:#A78BFA;}
+.champions-section-title i{font-size:20px;color:#FDE047;}
 .champions-section-title .champ-gw-badge{margin-inline-start:auto;}
 
 .champ-gw-badge{
     display:inline-flex;align-items:center;gap:4px;padding:4px 14px;
-    background:linear-gradient(135deg,#5B21B6 0%,#4C1D95 100%);
-    color:#A78BFA;font-size:10px;font-weight:900;letter-spacing:1.5px;
+    background:linear-gradient(135deg,#854D0E 0%,#713F12 100%);
+    color:#FDE047;font-size:10px;font-weight:900;letter-spacing:1.5px;
     font-family:'Cairo',sans-serif;white-space:nowrap;
 
     clip-path: polygon(
@@ -265,7 +265,7 @@
         0 100%,
         0 6px
     );
-    box-shadow: inset 0 0 0 1px #A78BFA;
+    box-shadow: inset 0 0 0 1px #FDE047;
 }
 
 /* 6) GROUPS SECTION */
@@ -294,7 +294,7 @@
 }
 
 .champions-group-card-header{
-    background:linear-gradient(135deg,#5B21B6 0%,#4C1D95 100%);
+    background:linear-gradient(135deg,#854D0E 0%,#713F12 100%);
     color:#F5F3FF;font-size:14px;font-weight:900;letter-spacing:2px;
     padding:12px 16px;text-align:center;text-transform:uppercase;
     display:flex;align-items:center;
@@ -306,14 +306,14 @@
     position:absolute;
     bottom:0;left:0;right:0;
     height:3px;
-    background:linear-gradient(90deg,transparent,#A78BFA,transparent);
+    background:linear-gradient(90deg,transparent,#FDE047,transparent);
 }
-.champions-group-card-header i{font-size:18px;color:#A78BFA;}
+.champions-group-card-header i{font-size:18px;color:#FDE047;}
 
 .champions-group-table{width:100%;border-collapse:collapse;font-size:12px;}
 
 .champions-group-table th{
-    background:#1A1A22;color:#A78BFA;font-weight:900;padding:10px 8px;
+    background:#1A1A22;color:#FDE047;font-weight:900;padding:10px 8px;
     border-bottom:1px solid #2E2E3A;font-size:10px;letter-spacing:0.8px;
     text-transform:uppercase;
 }
@@ -325,7 +325,7 @@
 .champions-group-table tr:last-child td{border-bottom:none;}
 
 .champions-group-table tr.qualified td{
-    background:linear-gradient(90deg,rgba(167,139,250,.15) 0%,rgba(167,139,250,.03) 50%,#24242E 100%);
+    background:linear-gradient(90deg,rgba(234,179,8,.15) 0%,rgba(234,179,8,.03) 50%,#24242E 100%);
 }
 .champions-group-table tr.eliminated td{
     background:linear-gradient(90deg,rgba(91,33,182,.18) 0%,rgba(91,33,182,.05) 50%,#24242E 100%);
@@ -339,9 +339,9 @@
 
 /* 7) GROUP LABEL */
 .champ-group-label{
-    font-size:11px;font-weight:900;color:#A78BFA;letter-spacing:2px;
+    font-size:11px;font-weight:900;color:#FDE047;letter-spacing:2px;
     padding:10px 14px;margin-top:14px;
-    background:linear-gradient(90deg,rgba(167,139,250,.12) 0%,transparent 100%);
+    background:linear-gradient(90deg,rgba(234,179,8,.12) 0%,transparent 100%);
     text-transform:uppercase;display:flex;align-items:center;gap:8px;
 
     clip-path: polygon(
@@ -351,21 +351,21 @@
         calc(100% - 6px) 100%,
         0 100%
     );
-    border-right:3px solid #A78BFA;
+    border-right:3px solid #FDE047;
 }
 .champ-group-label::before{
     content:'';display:inline-block;width:6px;height:6px;
-    background:#A78BFA;border-radius:50%;
-    box-shadow:0 0 8px rgba(167,139,250,.8);
+    background:#FDE047;border-radius:50%;
+    box-shadow:0 0 8px rgba(234,179,8,.8);
 }
 
 /* 8) MATCHES */
 .champions-round-section{margin-top:8px;}
 
 .champ-round-label{
-    font-size:13px;font-weight:900;color:#A78BFA;letter-spacing:1.8px;
+    font-size:13px;font-weight:900;color:#FDE047;letter-spacing:1.8px;
     text-transform:uppercase;padding:12px 16px;margin:18px 0 10px;
-    background:linear-gradient(90deg,rgba(139,92,246, 0.1) 0%,transparent 100%);
+    background:linear-gradient(90deg,rgba(234,179,8, 0.1) 0%,transparent 100%);
     display:flex;align-items:center;justify-content:flex-start;
 
     clip-path: polygon(
@@ -375,7 +375,7 @@
         calc(100% - 8px) 100%,
         0 100%
     );
-    border-right:4px solid #8B5CF6;
+    border-right:4px solid #EAB308;
 }
 
 .champions-match-row{
@@ -397,8 +397,8 @@
 }
 .champions-match-row:hover{
     box-shadow:
-        inset 0 0 0 1.5px #A78BFA,
-        0 4px 14px rgba(167,139,250,.25);
+        inset 0 0 0 1.5px #FDE047,
+        0 4px 14px rgba(234,179,8,.25);
 }
 
 .champions-match-team{
@@ -411,7 +411,7 @@
 .champions-match-team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 .champions-match-score{
-    text-align:center;font-size:14px;font-weight:900;color:#A78BFA;
+    text-align:center;font-size:14px;font-weight:900;color:#FDE047;
     padding:6px 8px;
     background:#1A1A22;
     letter-spacing:1px;
@@ -434,7 +434,7 @@
     text-shadow:0 0 8px rgba(16,185,129,.45);
 }
 .score-gold{
-    color:#A78BFA;font-weight:900;
+    color:#FDE047;font-weight:900;
 }
 
 /* ⭐ v18 — Clickable Team */
@@ -445,7 +445,7 @@
     border-radius:8px;
 }
 .champions-match-team.clickable:hover{
-    background:rgba(167,139,250,.1);
+    background:rgba(234,179,8,.1);
 }
 .champions-match-team.clickable:active{
     transform:scale(.97);
@@ -457,7 +457,7 @@
 .champ-bracket-v2{
     position:relative;width:100%;margin:24px 0;padding:26px 14px;
     background:
-        radial-gradient(ellipse at 50% 0%,rgba(167,139,250,.08) 0%,transparent 60%),
+        radial-gradient(ellipse at 50% 0%,rgba(234,179,8,.08) 0%,transparent 60%),
         radial-gradient(ellipse at 50% 100%,rgba(91,33,182,.12) 0%,transparent 60%),
         #1A1A22;
     display:grid;grid-template-columns:1fr 1fr 1fr;
@@ -474,19 +474,19 @@
         0 calc(100% - 24px),
         0 24px
     );
-    box-shadow: inset 0 0 0 1px rgba(167,139,250,.15);
+    box-shadow: inset 0 0 0 1px rgba(234,179,8,.15);
 }
 
 .champ-bracket-title{
     grid-column:1 / -1;text-align:center;
     font-family:'Cairo','Tajawal',sans-serif;font-size:11px;font-weight:900;
-    color:#A78BFA;letter-spacing:3px;text-transform:uppercase;
+    color:#FDE047;letter-spacing:3px;text-transform:uppercase;
     margin:0;padding:8px 0;position:relative;
 }
 .champ-bracket-title::before,
 .champ-bracket-title::after{
     content:'';position:absolute;top:50%;width:calc(50% - 80px);height:1px;
-    background:linear-gradient(90deg,transparent 0%,rgba(167,139,250,.35) 50%,transparent 100%);
+    background:linear-gradient(90deg,transparent 0%,rgba(234,179,8,.35) 50%,transparent 100%);
 }
 .champ-bracket-title::before{left:0;}
 .champ-bracket-title::after{right:0;}
@@ -494,7 +494,7 @@
 .champ-qf-slot{
     position:relative;min-height:76px;
     background:linear-gradient(135deg,rgba(58,58,60,.4) 0%,rgba(91,33,182,.08) 100%);
-    border:1.5px solid rgba(167,139,250,.3);
+    border:1.5px solid rgba(234,179,8,.3);
     overflow:hidden;display:flex;flex-direction:column;justify-content:center;
     padding:10px 14px;transition:all .3s ease;
 
@@ -516,21 +516,21 @@
 .champ-qf-slot.empty{border-style:dashed;}
 .champ-qf-slot.empty::before{
     content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
-    background:linear-gradient(90deg,transparent 0%,rgba(167,139,250,.25) 50%,transparent 100%);
+    background:linear-gradient(90deg,transparent 0%,rgba(234,179,8,.25) 50%,transparent 100%);
     animation:champSlotShine 3s ease-in-out infinite;pointer-events:none;
 }
 @keyframes champSlotShine{0%{left:-100%;}50%,100%{left:100%;}}
 
 .champ-empty-team{
     display:flex;align-items:center;gap:8px;padding:5px 0;
-    border-bottom:1px dashed rgba(167,139,250,.2);position:relative;z-index:1;
+    border-bottom:1px dashed rgba(234,179,8,.2);position:relative;z-index:1;
 }
 .champ-empty-team:last-child{border-bottom:none;}
 
 .champ-empty-circle{
     width:22px;height:22px;border-radius:50%;
-    background:linear-gradient(135deg,rgba(167,139,250,.2) 0%,rgba(91,33,182,.08) 100%);
-    border:1.5px solid rgba(167,139,250,.4);flex-shrink:0;
+    background:linear-gradient(135deg,rgba(234,179,8,.2) 0%,rgba(91,33,182,.08) 100%);
+    border:1.5px solid rgba(234,179,8,.4);flex-shrink:0;
     animation:champCirclePulse 2s ease-in-out infinite;
 }
 @keyframes champCirclePulse{
@@ -540,23 +540,23 @@
 
 .champ-empty-name{
     flex:1;font-family:'Inter','Cairo',monospace;font-size:11px;font-weight:900;
-    color:rgba(167,139,250,.7);letter-spacing:1.5px;font-style:italic;
+    color:rgba(234,179,8,.7);letter-spacing:1.5px;font-style:italic;
 }
 
 .champ-empty-line{
     height:8px;border-radius:4px;
-    background:linear-gradient(90deg,rgba(167,139,250,.25) 0%,rgba(167,139,250,.08) 100%);
+    background:linear-gradient(90deg,rgba(234,179,8,.25) 0%,rgba(234,179,8,.08) 100%);
     width:40px;
 }
 
 .champ-bracket-team{
     display:flex;align-items:center;justify-content:space-between;gap:6px;
-    padding:7px 4px;border-bottom:1px solid rgba(167,139,250,.15);
+    padding:7px 4px;border-bottom:1px solid rgba(234,179,8,.15);
     position:relative;z-index:1;font-size:11px;font-weight:800;color:#F5F3FF;
 }
 .champ-bracket-team:last-child{border-bottom:none;}
 .champ-bracket-team.winner{
-    background:linear-gradient(90deg,rgba(167,139,250,.2) 0%,rgba(167,139,250,.05) 100%);
+    background:linear-gradient(90deg,rgba(234,179,8,.2) 0%,rgba(234,179,8,.05) 100%);
 }
 .champ-bracket-team img{width:20px;height:20px;object-fit:contain;flex-shrink:0;}
 
@@ -567,7 +567,7 @@
     border-radius:6px;
 }
 .champ-bracket-team.clickable:hover{
-    background:rgba(167,139,250,.15);
+    background:rgba(234,179,8,.15);
     transform:translateX(-2px);
 }
 .champ-bracket-team.clickable:active{
@@ -581,7 +581,7 @@
 
 .champ-bracket-score{
     font-family:'Inter',monospace;font-weight:900;font-size:11px;
-    color:#A78BFA;padding:3px 7px;background:rgba(74,10,21,.6);
+    color:#FDE047;padding:3px 7px;background:rgba(74,10,21,.6);
     min-width:26px;text-align:center;
 
     clip-path: polygon(
@@ -592,16 +592,16 @@
         0 100%,
         0 3px
     );
-    box-shadow: inset 0 0 0 1px rgba(167,139,250,.3);
+    box-shadow: inset 0 0 0 1px rgba(234,179,8,.3);
 }
 
 .champ-sf-slot{
     grid-column:1;grid-row:4;min-height:76px;
-    background:linear-gradient(135deg,rgba(167,139,250,.12) 0%,rgba(91,33,182,.15) 100%);
-    border:2px solid rgba(167,139,250,.5);
+    background:linear-gradient(135deg,rgba(234,179,8,.12) 0%,rgba(91,33,182,.15) 100%);
+    border:2px solid rgba(234,179,8,.5);
     overflow:hidden;padding:10px 14px;display:flex;flex-direction:column;
     justify-content:center;position:relative;
-    box-shadow:0 0 20px rgba(167,139,250,.1);
+    box-shadow:0 0 20px rgba(234,179,8,.1);
 
     clip-path: polygon(
         14px 0,
@@ -616,12 +616,12 @@
 
 .champ-final-slot{
     grid-column:2;grid-row:4;min-height:110px;
-    background:radial-gradient(ellipse at center,rgba(167,139,250,.25) 0%,rgba(91,33,182,.3) 60%,rgba(30,30,32,.8) 100%);
-    border:3px solid #A78BFA;
+    background:radial-gradient(ellipse at center,rgba(234,179,8,.25) 0%,rgba(91,33,182,.3) 60%,rgba(30,30,32,.8) 100%);
+    border:3px solid #FDE047;
     padding:14px 16px;
     display:flex;flex-direction:column;justify-content:center;
     position:relative;
-    box-shadow:0 0 40px rgba(167,139,250,.35),inset 0 0 30px rgba(167,139,250,.15);
+    box-shadow:0 0 40px rgba(234,179,8,.35),inset 0 0 30px rgba(234,179,8,.15);
     overflow:hidden;
 
     clip-path: polygon(
@@ -637,7 +637,7 @@
 }
 .champ-final-slot::before{
     content:'';position:absolute;inset:-2px;
-    background:linear-gradient(115deg,transparent 0%,transparent 40%,rgba(167,139,250,.5) 50%,transparent 60%,transparent 100%);
+    background:linear-gradient(115deg,transparent 0%,transparent 40%,rgba(234,179,8,.5) 50%,transparent 60%,transparent 100%);
     background-size:250% 100%;
     animation:champFinalShine 4s ease-in-out infinite;
     pointer-events:none;z-index:0;
@@ -651,9 +651,9 @@
 .champ-final-trophy{
     display:flex;align-items:center;justify-content:center;
     width:48px;height:48px;margin:0 auto 8px;border-radius:50%;
-    background:radial-gradient(circle,rgba(167,139,250,.3) 0%,rgba(91,33,182,.2) 100%);
-    border:2px solid #A78BFA;color:#A78BFA;font-size:24px;
-    box-shadow:0 0 30px rgba(167,139,250,.6),inset 0 0 20px rgba(167,139,250,.2);
+    background:radial-gradient(circle,rgba(234,179,8,.3) 0%,rgba(91,33,182,.2) 100%);
+    border:2px solid #FDE047;color:#FDE047;font-size:24px;
+    box-shadow:0 0 30px rgba(234,179,8,.6),inset 0 0 20px rgba(234,179,8,.2);
     animation:champTrophyPulse 2.5s ease-in-out infinite;
 }
 @keyframes champTrophyPulse{
@@ -664,10 +664,10 @@
 .champ-champion-badge{
     grid-column:1 / -1;grid-row:6;margin:20px auto 0;padding:22px 26px;
     max-width:340px;
-    background:linear-gradient(135deg,rgba(91,33,182,.25) 0%,rgba(167,139,250,.35) 50%,rgba(91,33,182,.25) 100%);
-    border:3px solid #A78BFA;
+    background:linear-gradient(135deg,rgba(91,33,182,.25) 0%,rgba(234,179,8,.35) 50%,rgba(91,33,182,.25) 100%);
+    border:3px solid #FDE047;
     text-align:center;
-    box-shadow:0 14px 40px rgba(167,139,250,.5),inset 0 0 30px rgba(167,139,250,.15);
+    box-shadow:0 14px 40px rgba(234,179,8,.5),inset 0 0 30px rgba(234,179,8,.15);
     animation:champCardIn .8s ease;
 
     clip-path: polygon(
@@ -688,7 +688,7 @@
 
 .champ-champion-badge-label{
     display:inline-flex;align-items:center;gap:6px;padding:6px 18px;
-    background:linear-gradient(135deg,#A78BFA 0%,#5B21B6 100%);color:#1A1A22;
+    background:linear-gradient(135deg,#FDE047 0%,#854D0E 100%);color:#1A1A22;
     font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;
     margin-bottom:14px;
 
@@ -704,7 +704,7 @@
 
 .champ-champion-badge-logo{
     width:80px;height:80px;object-fit:contain;margin:8px auto;
-    filter:drop-shadow(0 6px 20px rgba(167,139,250,.7));
+    filter:drop-shadow(0 6px 20px rgba(234,179,8,.7));
     animation:champChampionFloat 3s ease-in-out infinite;
 }
 @keyframes champChampionFloat{
@@ -715,16 +715,16 @@
 .champ-champion-badge-name{
     font-family:'Cairo','Tajawal',sans-serif;font-size:22px;font-weight:900;
     color:#F5F3FF;letter-spacing:2px;text-transform:uppercase;
-    text-shadow:0 0 20px rgba(167,139,250,.8),0 2px 6px rgba(0,0,0,.6);
+    text-shadow:0 0 20px rgba(234,179,8,.8),0 2px 6px rgba(0,0,0,.6);
 }
 
 /* Champion Card القديم (للتوافق) */
 .champ-champion-card{
     margin-top:24px;padding:30px 22px;
-    background:linear-gradient(135deg,rgba(91,33,182,.15) 0%,rgba(167,139,250,.2) 50%,rgba(91,33,182,.15) 100%);
-    border:3px solid #A78BFA;
+    background:linear-gradient(135deg,rgba(91,33,182,.15) 0%,rgba(234,179,8,.2) 50%,rgba(91,33,182,.15) 100%);
+    border:3px solid #FDE047;
     text-align:center;
-    box-shadow:0 10px 40px rgba(167,139,250,.4),inset 0 0 30px rgba(167,139,250,.1);
+    box-shadow:0 10px 40px rgba(234,179,8,.4),inset 0 0 30px rgba(234,179,8,.1);
     position:relative;overflow:hidden;animation:champCardIn .8s ease;
 
     clip-path: polygon(
@@ -740,9 +740,9 @@
 }
 .champ-champion-label{
     display:inline-flex;align-items:center;gap:8px;padding:7px 20px;
-    background:linear-gradient(135deg,#A78BFA 0%,#5B21B6 100%);color:#1A1A22;
+    background:linear-gradient(135deg,#FDE047 0%,#854D0E 100%);color:#1A1A22;
     font-size:12px;font-weight:900;letter-spacing:3px;text-transform:uppercase;
-    margin-bottom:16px;box-shadow:0 4px 14px rgba(167,139,250,.5);
+    margin-bottom:16px;box-shadow:0 4px 14px rgba(234,179,8,.5);
 
     clip-path: polygon(
         8px 0,
@@ -756,7 +756,7 @@
 .champ-champion-label i{font-size:16px;}
 .champ-champion-logo{
     width:100px;height:100px;object-fit:contain;margin:8px 0;
-    filter:drop-shadow(0 6px 20px rgba(167,139,250,.6));
+    filter:drop-shadow(0 6px 20px rgba(234,179,8,.6));
     animation:champChampFloat 3s ease-in-out infinite;
 }
 @keyframes champChampFloat{
@@ -764,16 +764,16 @@
     50%{transform:translateY(-6px);}
 }
 .champ-champion-name{
-    font-size:26px;font-weight:900;color:#A78BFA;letter-spacing:3px;
+    font-size:26px;font-weight:900;color:#FDE047;letter-spacing:3px;
     text-transform:uppercase;margin-top:8px;
-    text-shadow:0 0 20px rgba(167,139,250,.6),0 2px 6px rgba(0,0,0,.4);
+    text-shadow:0 0 20px rgba(234,179,8,.6),0 2px 6px rgba(0,0,0,.4);
 }
 
 /* 10) EMPTY/LOADING */
 .champions-empty{
     text-align:center;padding:54px 26px;
     background:linear-gradient(135deg,#24242E 0%,#1A1A22 100%);
-    color:#A78BFA;
+    color:#FDE047;
     font-size:14px;font-weight:800;letter-spacing:0.5px;margin-top:20px;
 
     clip-path: polygon(
@@ -789,7 +789,7 @@
     box-shadow: inset 0 0 0 1.5px #2E2E3A;
 }
 .champions-empty i{
-    display:block;font-size:56px;color:#A78BFA;margin-bottom:14px;
+    display:block;font-size:56px;color:#FDE047;margin-bottom:14px;
     animation:champEmptyPulse 2s ease-in-out infinite;
 }
 .champions-empty > div{line-height:1.5;}
@@ -806,11 +806,11 @@
 /* 11) PREVIEW */
 .champions-bracket-preview{
     margin-top:32px;padding-top:22px;
-    border-top:2px dashed rgba(167,139,250,.4);position:relative;
+    border-top:2px dashed rgba(234,179,8,.4);position:relative;
 }
 .champions-bracket-preview::before{
     content:'KNOCKOUT PREVIEW';position:absolute;top:-10px;left:50%;
-    transform:translateX(-50%);background:#1A1A22;color:#A78BFA;
+    transform:translateX(-50%);background:#1A1A22;color:#FDE047;
     font-size:9px;font-weight:900;letter-spacing:3px;padding:0 12px;opacity:0.85;
 }
 
@@ -818,8 +818,8 @@
 .champ-bracket-hint{
     display:flex;align-items:center;justify-content:center;gap:8px;
     margin-top:20px;padding:16px 20px;
-    background:linear-gradient(135deg,rgba(167,139,250,.1) 0%,rgba(139,92,246,.04) 100%);
-    color:#A78BFA;
+    background:linear-gradient(135deg,rgba(234,179,8,.1) 0%,rgba(234,179,8,.04) 100%);
+    color:#FDE047;
     font-size:11px;font-weight:800;letter-spacing:0.5px;text-align:center;
     font-family:'Cairo','Tajawal',sans-serif;line-height:1.6;
 
@@ -831,32 +831,32 @@
         0 100%,
         0 12px
     );
-    box-shadow: inset 0 0 0 1.5px rgba(167,139,250,.3);
+    box-shadow: inset 0 0 0 1.5px rgba(234,179,8,.3);
 }
-.champ-bracket-hint i{font-size:16px;color:#A78BFA;flex-shrink:0;}
+.champ-bracket-hint i{font-size:16px;color:#FDE047;flex-shrink:0;}
 
 /* 13) SETTINGS */
 .settings-item.settings-champ-admin{
-    background:linear-gradient(135deg,#5B21B6 0%,#4C1D95 100%);
-    color:#A78BFA;
-    box-shadow: inset 0 0 0 1.5px #A78BFA;
+    background:linear-gradient(135deg,#854D0E 0%,#713F12 100%);
+    color:#FDE047;
+    box-shadow: inset 0 0 0 1.5px #FDE047;
 }
-.settings-item.settings-champ-admin .si-icon i{color:#A78BFA;}
-.settings-item.settings-champ-admin .si-label{color:#A78BFA;font-weight:900;letter-spacing:0.5px;}
+.settings-item.settings-champ-admin .si-icon i{color:#FDE047;}
+.settings-item.settings-champ-admin .si-label{color:#FDE047;font-weight:900;letter-spacing:0.5px;}
 .settings-item.settings-champ-admin:hover{
     background:linear-gradient(135deg,#A02038 0%,#7B1024 100%);
-    box-shadow: inset 0 0 0 1.5px #F5F3FF,0 4px 14px rgba(167,139,250,.4);
+    box-shadow: inset 0 0 0 1.5px #F5F3FF,0 4px 14px rgba(234,179,8,.4);
 }
 .settings-item.settings-champ-admin.settings-champ-logout{
     background:#24242E;
-    color:#A78BFA;
+    color:#FDE047;
     box-shadow: inset 0 0 0 1.5px #B8253F;
 }
 .settings-item.settings-champ-admin.settings-champ-logout .si-icon i,
-.settings-item.settings-champ-admin.settings-champ-logout .si-label{color:#A78BFA;}
+.settings-item.settings-champ-admin.settings-champ-logout .si-label{color:#FDE047;}
 .settings-item.settings-champ-admin.settings-champ-logout:hover{
     background:#2E2E3A;
-    box-shadow: inset 0 0 0 1.5px #8B5CF6;
+    box-shadow: inset 0 0 0 1.5px #EAB308;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -893,14 +893,14 @@
     max-height: 92vh;
     overflow-y: auto;
     background: #24242E;
-    border: 2px solid #8B5CF6;
+    border: 2px solid #EAB308;
     border-radius: 20px;
     padding: 20px 18px;
     position: relative;
     animation: champTeamViewSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     box-shadow:
         0 20px 60px rgba(0, 0, 0, 0.8),
-        0 0 60px rgba(167,139,250, 0.2);
+        0 0 60px rgba(234,179,8, 0.2);
     direction: ltr;
 }
 
@@ -922,9 +922,9 @@
     width: 32px;
     height: 32px;
     background: rgba(0, 0, 0, 0.4);
-    border: 1.5px solid #8B5CF6;
+    border: 1.5px solid #EAB308;
     border-radius: 50%;
-    color: #A78BFA;
+    color: #FDE047;
     font-size: 14px;
     font-weight: 900;
     cursor: pointer;
@@ -937,7 +937,7 @@
 }
 
 .champ-team-view-close:hover {
-    background: #8B5CF6;
+    background: #EAB308;
     color: #1A1A22;
     transform: rotate(90deg);
 }
@@ -949,7 +949,7 @@
     justify-content: flex-start;
     gap: 12px;
     padding: 8px 40px 14px 4px;
-    border-bottom: 1.5px solid rgba(167,139,250, 0.3);
+    border-bottom: 1.5px solid rgba(234,179,8, 0.3);
     margin-bottom: 16px;
     position: relative;
 }
@@ -967,13 +967,13 @@
     font-family: 'Inter', 'Cairo', sans-serif;
     font-size: 18px;
     font-weight: 900;
-    color: #A78BFA;
+    color: #FDE047;
     letter-spacing: 1.2px;
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    text-shadow: 0 0 12px rgba(167,139,250, 0.5);
+    text-shadow: 0 0 12px rgba(234,179,8, 0.5);
 }
 
 /* ⭐ أيقونة الخاصية المفعّلة */
@@ -987,33 +987,33 @@
     background: linear-gradient(135deg,
         rgba(91,33,182, 0.6) 0%,
         rgba(74, 10, 21, 0.8) 100%);
-    border: 2px solid #A78BFA;
-    color: #A78BFA;
+    border: 2px solid #FDE047;
+    color: #FDE047;
     font-size: 20px;
     flex-shrink: 0;
     box-shadow:
-        0 0 20px rgba(167,139,250, 0.6),
-        inset 0 0 12px rgba(167,139,250, 0.2);
+        0 0 20px rgba(234,179,8, 0.6),
+        inset 0 0 12px rgba(234,179,8, 0.2);
     animation: champTeamViewMovePulse 2s ease-in-out infinite;
 }
 
 .champ-team-view-move-icon i {
     font-size: 20px;
-    filter: drop-shadow(0 0 6px rgba(167,139,250, 0.8));
+    filter: drop-shadow(0 0 6px rgba(234,179,8, 0.8));
 }
 
 @keyframes champTeamViewMovePulse {
     0%, 100% {
         transform: scale(1);
         box-shadow:
-            0 0 20px rgba(167,139,250, 0.6),
-            inset 0 0 12px rgba(167,139,250, 0.2);
+            0 0 20px rgba(234,179,8, 0.6),
+            inset 0 0 12px rgba(234,179,8, 0.2);
     }
     50% {
         transform: scale(1.08);
         box-shadow:
-            0 0 30px rgba(167,139,250, 0.9),
-            inset 0 0 18px rgba(167,139,250, 0.3);
+            0 0 30px rgba(234,179,8, 0.9),
+            inset 0 0 18px rgba(234,179,8, 0.3);
     }
 }
 
@@ -1030,9 +1030,9 @@
 
 .champ-team-view-locked-icon {
     font-size: 64px;
-    color: #A78BFA;
+    color: #FDE047;
     opacity: 0.7;
-    filter: drop-shadow(0 0 24px rgba(167,139,250, 0.5));
+    filter: drop-shadow(0 0 24px rgba(234,179,8, 0.5));
     animation: champTeamViewLockFloat 3s ease-in-out infinite;
 }
 
@@ -1045,7 +1045,7 @@
     font-family: 'Cairo', 'Tajawal', sans-serif;
     font-size: 18px;
     font-weight: 900;
-    color: #A78BFA;
+    color: #FDE047;
     letter-spacing: 1.5px;
     line-height: 1.5;
 }
@@ -1076,7 +1076,7 @@
 
 .champ-team-view-empty i {
     font-size: 48px;
-    color: #A78BFA;
+    color: #FDE047;
     opacity: 0.7;
 }
 
@@ -1169,7 +1169,7 @@
     max-width: 84px;
     border-radius: 10px;
     background: rgba(0, 0, 0, 0.4);
-    border: 1.5px solid rgba(167,139,250, 0.3);
+    border: 1.5px solid rgba(234,179,8, 0.3);
     position: relative;
 }
 
@@ -1179,10 +1179,10 @@
     left: 50%;
     transform: translateX(-50%);
     padding: 1px 6px;
-    background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
-    border: 1px solid #8B5CF6;
+    background: linear-gradient(135deg, #854D0E 0%, #713F12 100%);
+    border: 1px solid #EAB308;
     border-radius: 5px;
-    color: #A78BFA;
+    color: #FDE047;
     font-family: 'Inter', sans-serif;
     font-size: 7px;
     font-weight: 900;
@@ -1233,7 +1233,7 @@
 .champ-team-view-slot-empty {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
-    color: rgba(167,139,250, 0.4);
+    color: rgba(234,179,8, 0.4);
     padding: 12px 0;
 }
 
@@ -1243,8 +1243,8 @@
     flex-direction: column;
     gap: 10px;
     padding: 12px 14px;
-    background: rgba(167,139,250, 0.05);
-    border: 1.5px solid rgba(167,139,250, 0.25);
+    background: rgba(234,179,8, 0.05);
+    border: 1.5px solid rgba(234,179,8, 0.25);
     border-radius: 12px;
     direction: rtl;
 }
@@ -1272,7 +1272,7 @@
     font-family: 'Inter', 'Cairo', sans-serif;
     font-size: 13px;
     font-weight: 900;
-    color: #A78BFA;
+    color: #FDE047;
     letter-spacing: 0.5px;
 }
 
@@ -1449,7 +1449,7 @@
     box-shadow:inset 0 0 0 1px #2E2E3A;
 }
 .cmr .cmr-pts.score-live{box-shadow:inset 0 0 0 1px rgba(16,185,129,.55);}
-.cmr .cmr-pts.score-gold{box-shadow:inset 0 0 0 1px rgba(167,139,250,.55);}
+.cmr .cmr-pts.score-gold{box-shadow:inset 0 0 0 1px rgba(234,179,8,.55);}
 .cmr .champions-match-score.cmr-mid{
     background:none;box-shadow:none;clip-path:none;padding:0;color:#6B6B80;font-size:13px;
 }
@@ -1469,7 +1469,7 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv{
     position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;
     background:#0F0F14;color:#F5F3FF;font-family:inherit;
-    background-image:radial-gradient(ellipse at 50% -10%,rgba(167,139,250,.10),transparent 55%);
+    background-image:radial-gradient(ellipse at 50% -10%,rgba(234,179,8,.10),transparent 55%);
 }
 .ctv.show{display:flex;animation:ctvIn .22s ease;}
 @keyframes ctvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -1482,12 +1482,12 @@ body.champ-tv-open{overflow:hidden !important;}
 }
 .ctv-back{
     justify-self:start;display:flex;align-items:center;gap:7px;
-    background:#1A1A22;color:#A78BFA;border:1px solid rgba(167,139,250,.35);
+    background:#1A1A22;color:#FDE047;border:1px solid rgba(234,179,8,.35);
     padding:8px 14px 8px 12px;border-radius:12px;font:800 13px inherit;font-family:inherit;cursor:pointer;
 }
 .ctv-back svg{width:18px;height:18px;transform:scaleX(-1);}
 .ctv-back:active{transform:scale(.96);}
-.ctv-topbar-title{font-weight:900;color:#A78BFA;letter-spacing:1px;font-size:14px;}
+.ctv-topbar-title{font-weight:900;color:#FDE047;letter-spacing:1px;font-size:14px;}
 .ctv-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 .ctv-inner{max-width:640px;margin:0 auto;padding:14px 14px max(40px,env(safe-area-inset-bottom));}
 
@@ -1495,40 +1495,40 @@ body.champ-tv-open{overflow:hidden !important;}
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     padding:60px 20px;color:#8B8BA0;text-align:center;font-weight:700;
 }
-.ctv-empty i,.ctv-locked-ico{font-size:34px;color:#A78BFA;}
+.ctv-empty i,.ctv-locked-ico{font-size:34px;color:#FDE047;}
 .ctv-locked-title{font-size:17px;color:#F5F3FF;font-weight:900;}
 .ctv-locked-sub{font-size:12px;}
-.ctv-spinner{width:30px;height:30px;border-radius:50%;border:3px solid #24242E;border-top-color:#A78BFA;animation:ctvSpin .8s linear infinite;}
+.ctv-spinner{width:30px;height:30px;border-radius:50%;border:3px solid #24242E;border-top-color:#FDE047;animation:ctvSpin .8s linear infinite;}
 @keyframes ctvSpin{to{transform:rotate(360deg)}}
 
 /* Scoreboard: اسم - نقاط - نقاط - اسم بسطر واحد */
 .ctv-sb{background:#1A1A22;border:1px solid #2E2E3A;border-radius:16px;padding:12px 10px 10px;margin-bottom:14px;}
 .ctv-sb-live{box-shadow:inset 0 0 0 1px rgba(16,185,129,.25);}
-.ctv-sb-gold{box-shadow:inset 0 0 0 1px rgba(167,139,250,.25);}
+.ctv-sb-gold{box-shadow:inset 0 0 0 1px rgba(234,179,8,.25);}
 .ctv-sb-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;}
 .ctv-sb-team{display:flex;align-items:center;gap:7px;min-width:0;cursor:pointer;padding:7px 8px;border-radius:10px;font-weight:800;font-size:13px;border:1px solid transparent;}
 .ctv-sb-team.home{justify-content:flex-start;}
 .ctv-sb-team.away{justify-content:flex-end;flex-direction:row-reverse;}
 .ctv-sb-team img{width:26px;height:26px;object-fit:contain;flex-shrink:0;}
 .ctv-sb-team span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ctv-sb-team.active{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.45);color:#A78BFA;}
+.ctv-sb-team.active{background:rgba(234,179,8,.10);border-color:rgba(234,179,8,.45);color:#FDE047;}
 .ctv-sb-num{display:flex;align-items:center;gap:6px;direction:ltr;font-variant-numeric:tabular-nums;}
 .ctv-sb-num b{font-size:24px;font-weight:900;min-width:30px;text-align:center;}
 .ctv-sb-num i{font-style:normal;color:#5A5A5E;font-weight:800;}
 .ctv-sb-live .ctv-sb-num b{color:#10B981;text-shadow:0 0 10px rgba(16,185,129,.4);}
-.ctv-sb-gold .ctv-sb-num b{color:#A78BFA;}
+.ctv-sb-gold .ctv-sb-num b{color:#FDE047;}
 .ctv-sb-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:0 4px;}
 .ctv-status{font-size:10px;font-weight:900;padding:3px 9px;border-radius:20px;letter-spacing:.3px;}
 .ctv-status.live{background:rgba(16,185,129,.15);color:#10B981;}
-.ctv-status.gold{background:rgba(167,139,250,.15);color:#A78BFA;}
+.ctv-status.gold{background:rgba(234,179,8,.15);color:#FDE047;}
 .ctv-sb-hint{font-size:10px;color:#6B6B80;}
 
 .ctv-team-head{display:flex;align-items:center;gap:10px;margin:4px 2px 10px;}
 .ctv-team-head img{width:38px;height:38px;object-fit:contain;}
 .ctv-team-name{font-size:17px;font-weight:900;}
 .ctv-team-sub{font-size:11px;color:#8B8BA0;margin-top:2px;}
-.ctv-section-title{margin:18px 2px 8px;font-size:12px;font-weight:900;color:#A78BFA;letter-spacing:.6px;display:flex;align-items:center;gap:8px;}
-.ctv-section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(167,139,250,.35),transparent);}
+.ctv-section-title{margin:18px 2px 8px;font-size:12px;font-weight:900;color:#FDE047;letter-spacing:.6px;display:flex;align-items:center;gap:8px;}
+.ctv-section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(234,179,8,.35),transparent);}
 
 /* Pitch */
 .ctv-pitch{
@@ -1548,14 +1548,14 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-slot-pts{min-width:30px;text-align:center;padding:1px 7px;border-radius:6px;background:#F5F3FF;color:#0F0F14;font-size:12px;font-weight:900;}
 .ctv-slot-empty .ctv-shirt{border:2px dashed rgba(255,255,255,.3);border-radius:50%;}
 .ctv-dim{color:#8B8BA0;}
-.ctv-slot-promoted .ctv-slot-pts{background:#A78BFA;}
+.ctv-slot-promoted .ctv-slot-pts{background:#FDE047;}
 
 /* Badges (modern SVG) */
 .ctv-badge{position:absolute;top:-6px;right:-8px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #0F0F14;}
 .ctv-badge svg{width:12px;height:12px;}
 .ctv-badge-up{background:#10B981;color:#04210F;}
 .ctv-badge-kill{
-    background:linear-gradient(145deg,#E5304F,#5B21B6);color:#fff;
+    background:linear-gradient(145deg,#E5304F,#854D0E);color:#fff;
     box-shadow:0 0 0 1px rgba(229,48,79,.6),0 0 12px rgba(229,48,79,.55);
     width:24px;height:24px;top:-8px;right:-10px;
 }
@@ -1568,7 +1568,7 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-bd-row b{font-size:15px;font-variant-numeric:tabular-nums;}
 .ctv-bd-row b.pos{color:#10B981;}
 .ctv-bd-row b.neg{color:#F0506E;}
-.ctv-bd-total{color:#A78BFA;font-weight:900;}
+.ctv-bd-total{color:#FDE047;font-weight:900;}
 .ctv-bd-total b{font-size:19px;}
 
 /* Bench */
@@ -1592,7 +1592,7 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-bcard-promoted .ctv-bcard-tag{background:rgba(16,185,129,.16);color:#10B981;}
 
 /* Special cards */
-.ctv-sp{--c:#A78BFA;margin-bottom:10px;background:#1A1A22;border:1px solid #2E2E3A;border-inline-start:3px solid var(--c);border-radius:14px;padding:12px 14px;}
+.ctv-sp{--c:#FDE047;margin-bottom:10px;background:#1A1A22;border:1px solid #2E2E3A;border-inline-start:3px solid var(--c);border-radius:14px;padding:12px 14px;}
 .ctv-sp-head{display:flex;align-items:center;gap:9px;}
 .ctv-sp-ico{display:flex;width:22px;height:22px;color:var(--c);font-size:20px;}
 .ctv-sp-ico svg{width:22px;height:22px;}
@@ -1606,12 +1606,12 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-chip.gray{background:#24242E;color:#8B8BA0;}
 .ctv-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:4px;}
 .ctv-vs-side{text-align:center;padding:10px 6px;border-radius:12px;background:#212124;border:1px solid #2E2E3A;min-width:0;}
-.ctv-vs-side.win{border-color:rgba(167,139,250,.6);box-shadow:0 0 14px rgba(167,139,250,.15);}
+.ctv-vs-side.win{border-color:rgba(234,179,8,.6);box-shadow:0 0 14px rgba(234,179,8,.15);}
 .ctv-vs-name{font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ctv-vs-pts{font-size:22px;font-weight:900;color:#A78BFA;margin-top:2px;font-variant-numeric:tabular-nums;}
+.ctv-vs-pts{font-size:22px;font-weight:900;color:#FDE047;margin-top:2px;font-variant-numeric:tabular-nums;}
 .ctv-vs-mid{font-size:11px;font-weight:900;color:#6B6B80;}
 .ctv-target{display:flex;align-items:center;gap:9px;padding:8px 10px;margin-top:6px;border-radius:10px;background:#212124;}
-.ctv-target-ico{display:flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(145deg,#E5304F,#5B21B6);color:#fff;padding:3px;flex-shrink:0;}
+.ctv-target-ico{display:flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(145deg,#E5304F,#854D0E);color:#fff;padding:3px;flex-shrink:0;}
 .ctv-target.miss .ctv-target-ico{background:#2E2E3A;color:#8B8BA0;}
 .ctv-target-ico svg{width:100%;height:100%;}
 .ctv-target-name{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1640,7 +1640,7 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-ed-n{width:64px;padding:8px;}
 .ctv-ed-btns{display:flex;gap:10px;margin-top:16px;}
 .ctv-ed-save,.ctv-ed-cancel{flex:1;padding:12px;border-radius:12px;border:none;font:900 14px inherit;font-family:inherit;cursor:pointer;}
-.ctv-ed-save{background:#A78BFA;color:#0F0F14;}
+.ctv-ed-save{background:#FDE047;color:#0F0F14;}
 .ctv-ed-cancel{background:#24242E;color:#F5F3FF;}
 .ctv-auto-btn{width:100%;margin-top:14px;padding:11px;border-radius:10px;border:1px solid rgba(16,185,129,.55);background:rgba(16,185,129,.1);color:#10B981;font:800 12px inherit;font-family:inherit;cursor:pointer;}
 .ctv-auto-btn:disabled{opacity:.5}
@@ -1660,23 +1660,23 @@ body.champ-tv-open{overflow:hidden !important;}
 .champ-round-chip .rc-gw{font-size:12px;font-weight:900;letter-spacing:.4px;}
 .champ-round-chip .rc-ico{height:14px;font-size:13px;display:flex;align-items:center;}
 .champ-round-chip .rc-dot{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;animation:champPulse 1.6s infinite;}
-.champ-round-chip.active{background:rgba(167,139,250,.12);border-color:#A78BFA;color:#A78BFA;}
+.champ-round-chip.active{background:rgba(234,179,8,.12);border-color:#FDE047;color:#FDE047;}
 .champ-round-chip.locked{color:#10B981;}
-.champ-round-chip.locked.active{color:#A78BFA;}
+.champ-round-chip.locked.active{color:#FDE047;}
 .champ-round-chip.hidden-round{opacity:.55;}
 @keyframes champPulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 .champ-lock-bar{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin:8px 0 12px;padding:10px 12px;border-radius:12px;
-    background:rgba(167,139,250,.07);border:1px dashed rgba(167,139,250,.35);
+    background:rgba(234,179,8,.07);border:1px dashed rgba(234,179,8,.35);
 }
 .champ-lock-bar.is-locked{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.4);}
-.champ-lock-bar .clb-text{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#A78BFA;min-width:0;}
+.champ-lock-bar .clb-text{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#FDE047;min-width:0;}
 .champ-lock-bar.is-locked .clb-text{color:#10B981;}
 .clb-btn{
     flex-shrink:0;padding:9px 14px;border:none;border-radius:10px;cursor:pointer;
-    background:#A78BFA;color:#0F0F14;font:900 12px inherit;font-family:inherit;
+    background:#FDE047;color:#0F0F14;font:900 12px inherit;font-family:inherit;
 }
 .clb-btn.reopen{background:#24242E;color:#F5F3FF;}
 
@@ -1695,19 +1695,19 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-tab-name{font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ctv-tab-pts{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:#8B8BA0;}
 .ctv-tab.active{
-    background:linear-gradient(180deg,rgba(167,139,250,.16),rgba(167,139,250,.05));
-    border-color:#A78BFA;color:#F5F3FF;box-shadow:0 0 18px rgba(167,139,250,.18);
+    background:linear-gradient(180deg,rgba(234,179,8,.16),rgba(234,179,8,.05));
+    border-color:#FDE047;color:#F5F3FF;box-shadow:0 0 18px rgba(234,179,8,.18);
 }
-.ctv-tab.active .ctv-tab-role{color:#A78BFA;}
-.ctv-tab.active .ctv-tab-pts{color:#A78BFA;}
+.ctv-tab.active .ctv-tab-role{color:#FDE047;}
+.ctv-tab.active .ctv-tab-pts{color:#FDE047;}
 .ctv-tab:active{transform:scale(.97);}
 .ctv-team-sub-solo{margin:2px 2px 10px;text-align:center;}
 .ctv-sum{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin:0 0 12px;}
 .ctv-sum-tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:12px;background:#1A1A22;border:1px solid #2E2E3A;}
 .ctv-sum-tile span{font-size:10px;font-weight:800;color:#8B8BA0;}
 .ctv-sum-tile b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;}
-.ctv-sum-tile.main{border-color:rgba(167,139,250,.5);}
-.ctv-sum-tile.main b{color:#A78BFA;font-size:24px;}
+.ctv-sum-tile.main{border-color:rgba(234,179,8,.5);}
+.ctv-sum-tile.main b{color:#FDE047;font-size:24px;}
 .ctv-sum-tile.pos b{color:#10B981;}
 .ctv-sum-tile.neg b{color:#F0506E;}
 
@@ -1716,8 +1716,8 @@ body.champ-tv-open{overflow:hidden !important;}
 ========================================================= */
 .champ-groups-stack{display:flex;flex-direction:column;gap:14px;}
 .champ-gcard{background:#1A1A22;border:1px solid #2E2E3A;border-radius:16px;overflow:hidden;}
-.champ-gcard-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,rgba(167,139,250,.12),transparent);border-bottom:1px solid #24242E;}
-.champ-gcard-letter{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#A78BFA;color:#0F0F14;font-weight:900;font-size:15px;}
+.champ-gcard-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,rgba(234,179,8,.12),transparent);border-bottom:1px solid #24242E;}
+.champ-gcard-letter{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#FDE047;color:#0F0F14;font-weight:900;font-size:15px;}
 .champ-gcard-title{font-weight:900;font-size:13px;letter-spacing:.8px;color:#F5F3FF;flex:1;}
 .champ-gcard-note{font-size:10px;color:#6B6B80;}
 .champ-grow{
@@ -1732,7 +1732,7 @@ body.champ-tv-open{overflow:hidden !important;}
 .champ-grow .c-noimg{width:28px;height:28px;border-radius:50%;background:#24242E;flex-shrink:0;}
 .champ-grow .c-team b{font-size:13px;font-weight:800;color:#F5F3FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .champ-grow .c-n{text-align:center;color:#B5B5C8;font-variant-numeric:tabular-nums;}
-.champ-grow .c-pts{text-align:center;font-weight:900;font-size:14px;color:#A78BFA;font-variant-numeric:tabular-nums;}
+.champ-grow .c-pts{text-align:center;font-weight:900;font-size:14px;color:#FDE047;font-variant-numeric:tabular-nums;}
 .champ-grow-head .c-pts{font-size:10px;color:#6B6B80;}
 .champ-grow.qual{background:linear-gradient(90deg,rgba(16,185,129,.09),transparent 60%);}
 .champ-grow.qual::before{content:"";position:absolute;inset-inline-start:0;top:6px;bottom:6px;width:3px;border-radius:3px;background:#10B981;}
@@ -1742,10 +1742,10 @@ body.champ-tv-open{overflow:hidden !important;}
     .champ-grow .c-team b{font-size:12px;}
 }
 
-.champ-finish-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(167,139,250,.06);border:1px dashed rgba(167,139,250,.3);}
+.champ-finish-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(234,179,8,.06);border:1px dashed rgba(234,179,8,.3);}
 .champ-finish-bar.ready{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.5);}
 .cfb-text{font-size:12px;color:#B5B5C8;font-weight:700;}
-.cfb-text b{color:#A78BFA;font-size:15px;}
+.cfb-text b{color:#FDE047;font-size:15px;}
 .cfb-btn{display:flex;align-items:center;gap:7px;padding:10px 14px;border:none;border-radius:11px;cursor:pointer;background:#10B981;color:#04210F;font:900 12px inherit;font-family:inherit;}
 .cfb-btn:disabled{background:#24242E;color:#6B6B80;cursor:not-allowed;}
 
@@ -1755,9 +1755,9 @@ body.champ-tv-open{overflow:hidden !important;}
 .kod{position:fixed;inset:0;z-index:100001;display:none;flex-direction:column;background:#0B0D0C;color:#F5F3FF;overflow:hidden;}
 .kod.show{display:flex;animation:ctvIn .25s ease;}
 .kod-topbar{position:relative;z-index:3;flex:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:rgba(11,13,12,.9);border-bottom:1px solid #1A1A22;}
-.kod-close{justify-self:start;display:flex;align-items:center;gap:7px;background:#161B19;color:#A78BFA;border:1px solid rgba(167,139,250,.35);padding:8px 14px 8px 12px;border-radius:12px;font:800 13px inherit;font-family:inherit;cursor:pointer;}
+.kod-close{justify-self:start;display:flex;align-items:center;gap:7px;background:#161B19;color:#FDE047;border:1px solid rgba(234,179,8,.35);padding:8px 14px 8px 12px;border-radius:12px;font:800 13px inherit;font-family:inherit;cursor:pointer;}
 .kod-close svg{width:18px;height:18px;transform:scaleX(-1);}
-.kod-title{font-weight:900;color:#A78BFA;letter-spacing:.6px;font-size:14px;}
+.kod-title{font-weight:900;color:#FDE047;letter-spacing:.6px;font-size:14px;}
 .kod-scroll{position:relative;z-index:2;flex:1;overflow-y:auto;}
 .kod-inner{max-width:640px;margin:0 auto;padding:18px 14px 50px;position:relative;}
 
@@ -1769,12 +1769,12 @@ body.champ-tv-open{overflow:hidden !important;}
 @keyframes kodSpin{to{transform:rotate(360deg)}}
 
 .kod-rule{position:relative;text-align:center;font-size:11px;color:#8A9690;margin-bottom:14px;}
-.kod-label{position:relative;font-size:11px;font-weight:900;letter-spacing:1px;color:#A78BFA;margin:16px 2px 8px;}
+.kod-label{position:relative;font-size:11px;font-weight:900;letter-spacing:1px;color:#FDE047;margin:16px 2px 8px;}
 .kod-row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
 .kod-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border-radius:14px;background:#111614;border:1px solid #1A1A22;transition:all .25s ease;}
 .kod-hex{width:54px;height:60px;display:flex;align-items:center;justify-content:center;padding:2px;
     clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#26302C;transition:background .25s ease;}
-.kod-tile.first .kod-hex{background:linear-gradient(145deg,#A78BFA,#7A6535);}
+.kod-tile.first .kod-hex{background:linear-gradient(145deg,#FDE047,#7A6535);}
 .kod-tile.second .kod-hex{background:linear-gradient(145deg,#5CBFEB,#1E5C7A);}
 .kod-hex-in{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#0F1412;
     clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
@@ -1783,13 +1783,13 @@ body.champ-tv-open{overflow:hidden !important;}
 .kod-tile-tag{font-size:9px;font-weight:900;color:#6A7A72;letter-spacing:.5px;}
 .kod-badge{position:absolute;top:-7px;inset-inline-end:-4px;min-width:26px;padding:2px 6px;border-radius:8px;background:#10B981;color:#04210F;font-size:9px;font-weight:900;text-align:center;opacity:0;transform:scale(.4);transition:all .3s cubic-bezier(.2,1.6,.4,1);}
 .kod-tile.picked .kod-badge{opacity:1;transform:scale(1);}
-.kod-tile.spin{transform:translateY(-4px) scale(1.06);border-color:#A78BFA;box-shadow:0 0 22px rgba(167,139,250,.45);}
+.kod-tile.spin{transform:translateY(-4px) scale(1.06);border-color:#FDE047;box-shadow:0 0 22px rgba(234,179,8,.45);}
 .kod-tile.second.spin{border-color:#5CBFEB;box-shadow:0 0 22px rgba(92,191,235,.45);}
 .kod-tile.spin .kod-hex{filter:brightness(1.3);}
 .kod-tile.picked{border-color:#10B981;background:rgba(16,185,129,.1);}
 .kod-tile.dim{opacity:.28;filter:grayscale(1);}
 
-.kod-status{position:relative;text-align:center;margin:20px 0 10px;font-size:13px;font-weight:800;color:#A78BFA;min-height:18px;}
+.kod-status{position:relative;text-align:center;margin:20px 0 10px;font-size:13px;font-weight:800;color:#FDE047;min-height:18px;}
 .kod-matches{position:relative;display:flex;flex-direction:column;gap:8px;}
 .kod-match{display:grid;grid-template-columns:38px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#111614;border:1px solid #1A1A22;animation:kodSlide .45s cubic-bezier(.2,1.2,.4,1);}
 @keyframes kodSlide{from{opacity:0;transform:translateX(-24px) scale(.96)}to{opacity:1;transform:none}}
@@ -1801,7 +1801,7 @@ body.champ-tv-open{overflow:hidden !important;}
 .kod-m-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .kod-m-vs{font-size:10px;font-weight:900;color:#6A7A72;}
 .kod-actions{position:relative;display:flex;gap:10px;margin-top:20px;}
-.kod-go{flex:1;padding:14px;border:none;border-radius:14px;cursor:pointer;background:#A78BFA;color:#0F0F14;font:900 15px inherit;font-family:inherit;}
+.kod-go{flex:1;padding:14px;border:none;border-radius:14px;cursor:pointer;background:#FDE047;color:#0F0F14;font:900 15px inherit;font-family:inherit;}
 .kod-go.confirm{background:#10B981;color:#04210F;}
 .kod-go.ghost{background:#1B211F;color:#F5F3FF;flex:.7;}
 .kod-go:active{transform:scale(.98);}
@@ -1840,12 +1840,12 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-slot-dead .ctv-slot-name{text-decoration:line-through;color:#8B8BA0;}
 .ctv-slot-dead .ctv-slot-pts{background:#3A1F26;color:#F0506E;text-decoration:line-through;}
 .ctv-wi{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed #3A3A3D;}
-.ctv-wi-title{font-weight:900;font-size:12px;color:#A78BFA;margin-bottom:6px;}
+.ctv-wi-title{font-weight:900;font-size:12px;color:#FDE047;margin-bottom:6px;}
 .ctv-wi-row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:#cfcfd2;}
 .ctv-wi-row b{color:#F5F3FF;}
 .ctv-wi-verdict{margin-top:8px;text-align:center;font-weight:900;font-size:13px;padding:7px;border-radius:9px;}
 .ctv-wi-verdict.success{background:rgba(16,185,129,.15);color:#34D399;}
-.ctv-wi-verdict.weak{background:rgba(167,139,250,.15);color:#A78BFA;}
+.ctv-wi-verdict.weak{background:rgba(234,179,8,.15);color:#FDE047;}
 .ctv-wi-verdict.fail,.ctv-wi-verdict.miss{background:rgba(240,80,110,.15);color:#F0506E;}
 
 .ctv-bcard-dead .ctv-shirt img{filter:grayscale(1) brightness(.6);}
@@ -1863,37 +1863,37 @@ body.champ-tv-open{overflow:hidden !important;}
 .ctv-sec-nav{display:flex;gap:8px;margin:12px 0 14px;padding:4px;background:#1A1A22;border:1px solid #2E2E3A;border-radius:14px;}
 .ctv-sec-btn{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#9A9A9D;border:0;border-radius:10px;padding:10px 4px;font:800 13px inherit;font-family:inherit;cursor:pointer;}
 .ctv-sec-btn svg{width:16px;height:16px;}
-.ctv-sec-btn.active{background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#FFFFFF;}
+.ctv-sec-btn.active{background:linear-gradient(135deg,#FDE047,#CA8A04);color:#FFFFFF;}
 .ctv-sec-btn.off{opacity:.35;cursor:not-allowed;}
 .ctv-sec-dot{position:absolute;top:7px;inset-inline-end:10px;width:7px;height:7px;border-radius:50%;background:#10B981;}
 .ctv-dlogo{width:15px;height:15px;object-fit:contain;flex:0 0 auto;margin-inline-end:5px;vertical-align:middle;}
 .ctv-dchip{display:inline-flex;align-items:center;}
-.champ-round-chip.ko{border-color:rgba(167,139,250,.35);}
-.champ-round-chip .rc-ko{display:block;font-size:9px;font-weight:800;color:#A78BFA;line-height:1;}
+.champ-round-chip.ko{border-color:rgba(234,179,8,.35);}
+.champ-round-chip .rc-ko{display:block;font-size:9px;font-weight:800;color:#FDE047;line-height:1;}
 
 /* ===== Knockout tree (v2) ===== */
 .kb-scroll{overflow-x:auto;direction:ltr;margin:14px 0 6px;padding:14px 10px 10px;background:#1A1A22;border:1px solid #2E2E3A;border-radius:16px;-webkit-overflow-scrolling:touch;}
 .kb-heads,.kb{display:grid;grid-template-columns:minmax(128px,1fr) 22px minmax(128px,1fr) 22px minmax(128px,1fr);min-width:520px;}
 .kb-heads{margin-bottom:10px;text-align:center;}
-.kb-heads span{font:900 11px Cairo,Tajawal,sans-serif;color:#A78BFA;letter-spacing:.5px;padding:6px 4px;background:rgba(167,139,250,.08);border-radius:8px;}
+.kb-heads span{font:900 11px Cairo,Tajawal,sans-serif;color:#FDE047;letter-spacing:.5px;padding:6px 4px;background:rgba(234,179,8,.08);border-radius:8px;}
 .kb{direction:ltr;}
 .kb-col{display:flex;flex-direction:column;}
 .kb-pair{flex:1;display:flex;flex-direction:column;}
 .kb-cell{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:6px 0;position:relative;}
-.kb-card{direction:rtl;background:#24242E;border:1.5px solid rgba(167,139,250,.35);border-radius:10px;padding:4px 8px;}
+.kb-card{direction:rtl;background:#24242E;border:1.5px solid rgba(234,179,8,.35);border-radius:10px;padding:4px 8px;}
 .kb-card.empty{border-style:dashed;background:transparent;}
-.kb-card.final{border-color:#A78BFA;box-shadow:0 0 0 2px rgba(167,139,250,.15);}
+.kb-card.final{border-color:#FDE047;box-shadow:0 0 0 2px rgba(234,179,8,.15);}
 .kb-card .champ-bracket-team{padding:6px 2px;}
-.kb-erow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed rgba(167,139,250,.2);}
+.kb-erow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed rgba(234,179,8,.2);}
 .kb-erow:last-child{border-bottom:0;}
-.kb-ecirc{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(167,139,250,.4);flex-shrink:0;}
-.kb-ename{font:800 11px Inter,Cairo,sans-serif;color:rgba(167,139,250,.75);letter-spacing:1px;direction:ltr;}
+.kb-ecirc{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(234,179,8,.4);flex-shrink:0;}
+.kb-ename{font:800 11px Inter,Cairo,sans-serif;color:rgba(234,179,8,.75);letter-spacing:1px;direction:ltr;}
 .kb-con{display:flex;flex-direction:column;}
 .kb-br{flex:1;position:relative;}
-.kb-br::before{content:"";position:absolute;left:0;right:50%;top:25%;bottom:25%;border:2px solid rgba(167,139,250,.45);border-left:0;border-radius:0 6px 6px 0;}
-.kb-br::after{content:"";position:absolute;left:50%;right:0;top:50%;height:0;border-top:2px solid rgba(167,139,250,.45);}
+.kb-br::before{content:"";position:absolute;left:0;right:50%;top:25%;bottom:25%;border:2px solid rgba(234,179,8,.45);border-left:0;border-radius:0 6px 6px 0;}
+.kb-br::after{content:"";position:absolute;left:50%;right:0;top:50%;height:0;border-top:2px solid rgba(234,179,8,.45);}
 .kb-br.big::before{top:25%;bottom:25%;}
-.kb-trophy{text-align:center;color:#A78BFA;font-size:26px;margin-bottom:4px;line-height:1;}
+.kb-trophy{text-align:center;color:#FDE047;font-size:26px;margin-bottom:4px;line-height:1;}
 .kb-champ-wrap .champ-champion-badge{grid-column:auto;grid-row:auto;margin:16px auto 0;}
 
 /* ===== شجرة الإقصائيات المتناظرة (4 يسار | النهائي | 4 يمين) ===== */
@@ -2036,3 +2036,6 @@ body.champ-tv-open{overflow:hidden !important;}
 /* النقاط الأونلاين (الجولة جارية) بالأخضر */
 .kb2-sc.live{background:rgba(16,185,129,.16)!important;color:#34D399!important;box-shadow:0 0 0 1px rgba(16,185,129,.55),0 0 12px rgba(16,185,129,.35);text-shadow:0 0 8px rgba(16,185,129,.5);}
 .kb2-team.win .kb2-sc.live{background:linear-gradient(135deg,#10B981,#059669)!important;color:#04251a!important;text-shadow:none;}
+
+/* بطولة دوري التليغوت — هوية ذهبية (--champ-gold* في theme.css) */
+#cupTab { --accent: var(--champ-gold); }

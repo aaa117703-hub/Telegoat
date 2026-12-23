@@ -42,7 +42,7 @@ function changeRound(step) {
 ========================================================= */
 
 /* ===== تحميل كأس GOAT LEAGUE عند الطلب فقط (يسرّع فتح الموقع) ===== */
-var TG_CUP_VER = '13';
+var TG_CUP_VER = '14';
 var _tgCupPromise = null;
 function tgLoadCup() {
     if (typeof loadChampions === 'function' && window.__tgCupReady) return Promise.resolve();
@@ -136,6 +136,14 @@ function switchTab(tabName) {
         const el = document.getElementById('fixturesTab');
         if (el) el.classList.add('active');
     }
+    tgNavSync();
+}
+
+function tgNavSync() {
+    var cur = (typeof activeTab !== 'undefined' && activeTab) ? activeTab : 'fixtures';
+    document.querySelectorAll('.tg-bottom-nav-item').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.tab === cur);
+    });
 }
 
 
