@@ -7,10 +7,10 @@
 async function init() {
 
     /* ====== 1. Carousel ====== */
-    buildCarousel();
-    setupCarouselTouch();
-    if (window.__carouselAutoStart !== false) {
-        startCarousel();
+    if (typeof buildCarousel === 'function' && document.getElementById('carousel')) {
+        buildCarousel();
+        setupCarouselTouch();
+        if (window.__carouselAutoStart !== false) startCarousel();
     }
 
     /* ====== 2. Round dropdown + Render ====== */

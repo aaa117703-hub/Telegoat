@@ -105,6 +105,7 @@ function switchTab(tabName) {
     }
 
     activeTab = tabName;
+    try { tgNavSync(); } catch (e) {}
 
     const tabs = document.querySelectorAll('.tab-content');
     tabs.forEach(function(el) { el.classList.remove('active'); });
