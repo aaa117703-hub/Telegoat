@@ -246,6 +246,10 @@ function openSettingsMain() {
             '<span class="si-icon"><span class="tg-icon tg-icon-lg tg-icon-stadium"></span></span>' +
             '<span class="si-label">إدارة الأندية</span>' +
         '</button>' +
+        '<button class="settings-item" onclick="tgOpenLeaguesAdmin()">' +
+            '<span class="si-icon"><span class="tg-icon tg-icon-lg tg-icon-trophy"></span></span>' +
+            '<span class="si-label">الدوريات</span>' +
+        '</button>' +
         '<button class="settings-item" onclick="openSettingsLocks()">' +
             '<span class="si-icon"><span class="tg-icon tg-icon-lg tg-icon-lock"></span></span>' +
             '<span class="si-label">قفل الأقسام</span>' +

@@ -870,7 +870,6 @@ async function ccSyncMembers(force) {
 
 async function ccInit() {
     try { if (typeof window.tgLoadLeagueOverrides === 'function') window.ccApplyLeagueOverrides(await window.tgLoadLeagueOverrides()); } catch (e) {}
-    var lgBtn = document.getElementById('ccLeaguesBtn'); if (lgBtn) lgBtn.style.display = (typeof isAdmin === 'function' && isAdmin()) ? 'flex' : 'none';
     ccState.currentRound = (typeof currentRound !== 'undefined') ? currentRound : 1;
     await ccFetchFplBootstrap(); 
     

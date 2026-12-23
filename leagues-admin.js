@@ -102,7 +102,6 @@
     };
 
     window.tgOpenLeaguesAdmin = async function () {
-        if (typeof isAdmin === 'function' && !isAdmin()) return toast('للأدمن فقط', false);
         css();
         var m = document.getElementById('lgModal');
         if (!m) {
