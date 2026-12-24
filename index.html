@@ -816,6 +816,8 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <link rel="stylesheet" href="manager-squad.css?v=20261018">
 <link rel="stylesheet" href="manager-hub.css?v=20261018">
 <link rel="stylesheet" href="theme.css?v=20261224b">
+<link rel="stylesheet" href="tg-settings.css?v=1">
+<script>try{var r=document.documentElement,t=localStorage.getItem("tg_theme"),s=localStorage.getItem("tg_scale");if(t)r.setAttribute("data-theme",t);if(s)r.setAttribute("data-scale",s)}catch(e){}</script>
 <link rel="stylesheet" href="charts.css?v=20261018">
 <link rel="stylesheet" href="splash.css?v=20261224">
 <link rel="stylesheet" href="compare.css?v=20261018">
@@ -1046,6 +1048,30 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
     </div>
     <!-- ==================== END TELEGOAT CUP ==================== -->
 
+    <div id="settingsTab" class="tab-content">
+      <div class="tg-set">
+        <div class="tg-set-head"><span>الإعدادات</span><span class="tg-set-pill">متاح للكل</span></div>
+        <div class="tg-set-card">
+          <span class="tg-set-title">المظهر</span><span class="tg-set-sub">الوضع الليلي أو الفاتح</span>
+          <div class="tg-seg tg-seg-2">
+            <button type="button" class="tg-seg-btn active" data-set-theme="dark">ليلي</button>
+            <button type="button" class="tg-seg-btn" data-set-theme="light">فاتح</button>
+          </div>
+        </div>
+        <div class="tg-set-card">
+          <span class="tg-set-title">حجم الخط والأزرار</span><span class="tg-set-sub">يتغيّر فورياً في كل الموقع</span>
+          <div class="tg-seg tg-seg-3">
+            <button type="button" class="tg-seg-btn" data-set-scale="sm">صغير</button>
+            <button type="button" class="tg-seg-btn active" data-set-scale="md">عادي</button>
+            <button type="button" class="tg-seg-btn" data-set-scale="lg">كبير</button>
+          </div>
+        </div>
+        <button type="button" class="tg-admin-gate" id="adminGateBtn">
+          <span><b>الإدارة</b><small>خاصة بالمشرفين فقط</small></span><span class="tg-set-pill">🔒 مقفول</span>
+        </button>
+      </div>
+    </div>
+
     <div id="statsTab" class="tab-content">
 
         <div class="stats-tabs">
@@ -1227,7 +1253,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <script src="teams.js?v=2"></script>
 <script src="matchweeks.js?v=2"></script>
 <script src="supabase.js?v=14"></script>
-<script src="fixtures.js?v=49"></script>
+<script src="fixtures.js?v=50"></script>
 <script src="standings.js?v=9"></script>
 <script src="download.js?v=26"></script>
 <script src="players-teams.js?v=98"></script>
@@ -1241,6 +1267,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <script src="clubs.js?v=18"></script>
 <script src="team-view.js?v=1"></script>
 <script src="main.js?v=6"></script>
+<script src="tg-settings.js?v=1"></script>
 <script src="leagues-admin.js?v=2"></script>
 <script src="champions-cup.js?v=40"></script>
 
@@ -1297,13 +1324,16 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
     <span class="tg-icon tg-icon-squad"></span><span>التشكيلة</span>
   </button>
   <button class="tg-bottom-nav-item" data-tab="champions" onclick="switchTab('champions')">
-    <span class="tg-icon tg-icon-shield"></span><span>كأس Goat</span>
+    <span class="tg-icon tg-icon-shield"></span><span>الدوري</span>
   </button>
   <button class="tg-bottom-nav-item" data-tab="cup" onclick="switchTab('cup')">
-    <span class="tg-icon tg-icon-trophy"></span><span>الدوري</span>
+    <span class="tg-icon tg-icon-trophy"></span><span>الكأس</span>
   </button>
   <button class="tg-bottom-nav-item" data-tab="stats" onclick="switchTab('stats')">
     <span class="tg-icon tg-icon-chart"></span><span>إحصائيات</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="settings" onclick="switchTab('settings')">
+    <span class="tg-icon tg-icon-gear"></span><span>الإعدادات</span>
   </button>
 </nav>
 

@@ -133,6 +133,9 @@ function switchTab(tabName) {
         if (cupEl && !window.__tgCupReady) cupEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#A78BFA;font-weight:800;">بطولة دوري التليغوت…</div>';
         tgLoadCup().then(function () { if (typeof loadChampions === 'function') loadChampions(); })
             .catch(function () { if (cupEl) cupEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#F87171;">تعذّر تحميل الكأس — تأكد من الإنترنت وحدّث الصفحة</div>'; });
+    } else if (tabName === 'settings') {
+        const el = document.getElementById('settingsTab');
+        if (el) el.classList.add('active');
     } else {
         const el = document.getElementById('fixturesTab');
         if (el) el.classList.add('active');
