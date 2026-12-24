@@ -408,7 +408,7 @@ async function champFetchBootstrap() {
         return champBootstrapCache;
     }
     try {
-        const url = 'https://fpl-api.aaa117703.workers.dev' + '/?type=bootstrap';
+        const url = 'https://fpl-api.aaa117703.workers.dev' + '/?type=current';
         const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();

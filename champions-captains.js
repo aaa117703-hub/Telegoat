@@ -210,7 +210,7 @@ function ccFormatTimeAgo(timestamp) {
 
 async function ccCheckScoresVisible() {
     try {
-        const url = 'https://fpl-api.aaa117703.workers.dev' + '/?type=bootstrap';
+        const url = 'https://fpl-api.aaa117703.workers.dev' + '/?type=current';
         const res = await fetch(url);
         if (!res.ok) return false;
         const json = await res.json();

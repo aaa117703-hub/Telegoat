@@ -88,9 +88,20 @@ function ccFetch(url, timeout) { timeout = timeout || 15000; if (typeof fetchWit
 async function ccFetchFplBootstrap() {
     if (ccState.fplData) return ccState.fplData;
     try {
-        var res = await ccFetch(CC_WORKER + '/?type=bootstrap');
-        if (res.ok) { ccState.fplData = await res.json(); return ccState.fplData; }
+        var res = await ccFetch(CC_WORKER + '/?type=current');
+        if (res.ok) {
+            var j = await res.json();
+            var d = (j && Array.isArray(j.elements)) ? j : (j && j.data && Array.isArray(j.data.elements) ? j.data : null);
+            if (d) { ccState.fplData = d; return d; }
+            ccLog('Bootstrap bad shape', Object.keys(j || {}));
+        }
     } catch(e) { ccLog('Bootstrap fail', e); }
+    try {
+        if (typeof window.fplDbGetData === 'function') {
+            var c = window.fplDbGetData();
+            if (c && Array.isArray(c.elements)) { ccState.fplData = c; return c; }
+        }
+    } catch(e) {}
     return null;
 }
 

@@ -126,7 +126,7 @@
             }
         } catch (e) {}
         try {
-            var res = await fetch(API + '/?type=bootstrap');
+            var res = await fetch(API + '/?type=current');
             if (res.ok) {
                 var j = await res.json();
                 var d = (j && j.data && !Array.isArray(j.data)) ? j.data : j;
