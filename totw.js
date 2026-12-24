@@ -512,12 +512,21 @@ async function saveManualTOTW(round) {
 async function totwAutoSaveFinished() {
     try {
         if (!window.sbClient || typeof MANAGERS_WORKER_URL === 'undefined') return;
-        const res = await fetch(MANAGERS_WORKER_URL + '/?type=bootstrap');
+        const FPLW = 'https://fpl-api.aaa117703.workers.dev';
+        const res = await fetch(FPLW + '/?type=current');
         if (!res.ok) return;
         const j = await res.json();
         const bs = (j && j.data && j.data.events) ? j.data : j;
         const ev = ((bs && bs.events) || []).find(function(e) { return e.is_current; });
-        if (!ev || ev.finished !== true) return;
+        if (!ev) return;
+        /* ننتظر انتهاء كل مباريات الجولة + 15 ساعة على آخر مباراة */
+        const fr = await fetch(FPLW + '/?type=fixtures&gw=' + ev.id);
+        if (!fr.ok) return;
+        const fx = await fr.json();
+        if (!Array.isArray(fx) || !fx.length) return;
+        if (!fx.every(function(f) { return f.finished || f.finished_provisional; })) return;
+        const lastKick = Math.max.apply(null, fx.map(function(f) { return new Date(f.kickoff_time).getTime(); }));
+        if (Date.now() < lastKick + 15 * 3600 * 1000) return;
         const done = localStorage.getItem('totw_auto_' + ev.id);
         if (done === '1') return;
         const existing = await loadTOTWSnapshot(ev.id);
