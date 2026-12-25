@@ -1446,3 +1446,61 @@
 .cc-search-ico { color:#A1A1B5; }
 #ccModal .cc-modal-header { background: linear-gradient(135deg, var(--cup-cyan-dark, #0891B2) 0%, #0E4F63 100%); }
 #ccModal .cc-modal-title { color: #fff; }
+
+/* =========================================================
+   Club hub + FPL-style pitch (شاشتان مترابطتان) — بدون backdrop-filter
+========================================================= */
+.tg-club-box{background:#1A0324;border:1px solid rgba(139,92,246,.35);overflow-y:auto;max-width:430px}
+.tg-club-box [hidden]{display:none !important}
+.tg-icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-family:inherit}
+.tg-icon-btn .tg-icon{background-color:#fff}
+
+/* الشاشة 1 */
+.tg-hub-card{background:linear-gradient(160deg,#0FA4B8 0%,#2D86DF 38%,#6D46E8 70%,#8D42F5 100%);padding:16px 14px 18px;color:#fff}
+.tg-hub-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tg-hub-club{display:flex;align-items:center;gap:10px;min-width:0}
+.tg-hub-crest{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));flex-shrink:0}
+.tg-hub-name{font-size:19px;font-weight:900;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-hub-sub{font-size:11px;font-weight:700;color:rgba(255,255,255,.8);margin-top:2px}
+.tg-gw-tag{display:inline-block;margin:14px 0 6px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12px;font-weight:800}
+.tg-hub-stats{display:grid;grid-template-columns:1fr 1.35fr 1fr;align-items:end;text-align:center;gap:6px;margin:8px 0 14px}
+.tg-stat-num{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.tg-stat-num.main{font-size:44px}
+.tg-stat-lbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.85);margin-top:3px}
+.tg-hairline{height:1px;background:rgba(255,255,255,.3);margin:0 0 12px}
+.tg-hub-deadline .cc-deadline-bar{background:transparent !important;border:none !important;color:#fff !important;padding:2px 0;margin:0 0 12px;font-size:12px}
+.tg-single-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border:none;border-radius:12px;background:#fff;color:#3B0A6E;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.tg-single-btn .tg-icon{background-color:#3B0A6E}
+
+/* الشاشة 2 */
+.tg-pitch-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 6px;background:#1A0324;color:#fff}
+.tg-pitch-title{flex:1;text-align:center;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-pitch-sub{background:#1A0324;padding:0 12px 8px;text-align:center}
+.tg-pitch-sub .cc-deadline-bar{background:transparent !important;border:none !important;color:#E9D5FF !important;margin:0;padding:2px 0;font-size:11.5px}
+.tg-top-stats-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 10px 10px;background:#1A0324}
+.tg-s-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;min-width:0}
+.tg-s-tile.highlight{background:linear-gradient(135deg,rgba(15,164,184,.45),rgba(109,70,232,.55));border-color:rgba(255,255,255,.3)}
+.tg-s-tile .lbl{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}
+.tg-s-tile .val{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.tg-s-tile .wdl{font-size:15px;direction:ltr}
+.tg-s-tile .c-w{color:#4ADE80}.tg-s-tile .c-d{color:#FACC15}.tg-s-tile .c-l{color:#F87171}
+.tg-pitch-body{padding:0 8px 14px;background:#1A0324;overflow:visible}
+.tg-club-box .cc-pitch-wrapper{margin-bottom:10px}
+.tg-club-box .cc-pitch{max-width:100%;aspect-ratio:390/540;background-image:none;background:linear-gradient(180deg,#07743E 0%,#088246 100%);border:none;border-radius:4px;box-shadow:none}
+.tg-club-box .cc-pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 38px,rgba(0,0,0,0) 38px 76px);z-index:0}
+.tg-club-box .cc-pitch::after{content:"";position:absolute;inset:0 0 auto 0;height:60px;background:linear-gradient(180deg,rgba(26,3,36,.75),rgba(26,3,36,0));z-index:0;pointer-events:none}
+.tg-fpl-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.tg-club-box .cc-pitch-top-white,.tg-club-box .cc-team-logo-top{display:none}
+.tg-club-box .cc-row-gk{top:3%}.tg-club-box .cc-row-def{top:26%;padding:0 6%}.tg-club-box .cc-row-mid{top:49%;padding:0 10%}.tg-club-box .cc-row-fwd{top:72%;padding:0 14%}
+.tg-club-box .cc-card{width:62px;background:transparent;border:none;box-shadow:none;border-radius:5px}
+.tg-club-box .cc-card-shirt{height:56px;background:rgba(5,42,24,.46);border-radius:5px 5px 0 0;display:flex;align-items:center;justify-content:center;padding:2px}
+.tg-club-box .cc-card-shirt img{max-width:100%;max-height:100%;object-fit:contain}
+.tg-club-box .cc-card-name{background:#fff;color:#1A0324;font-size:10px;font-weight:800;padding:3px 2px;text-align:center;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-club-box .cc-card-points{background:#F4F0F7;color:#2A0538;font-size:11px;font-weight:900;padding:3px 2px;text-align:center;border-radius:0 0 5px 5px;font-variant-numeric:tabular-nums}
+.tg-club-box .cc-card-empty .cc-card-name,.tg-club-box .cc-card-empty .cc-card-points{opacity:.85}
+.tg-club-box .cc-bench-wrapper{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px}
+.tg-club-box .cc-bench-title{color:#E9D5FF;margin-bottom:10px}
+.tg-club-box .cc-bench-row{gap:16px}
+.tg-club-box .cc-card .cc-card-points{background:#F4F0F7 !important;color:#2A0538 !important;width:100%;height:auto;padding:3px 2px;font-size:11px;letter-spacing:0;box-shadow:none;border-radius:0 0 5px 5px;text-shadow:none}
+.tg-club-box .cc-card .cc-card-name{background:#fff !important;color:#1A0324 !important;width:100%;box-sizing:border-box;text-shadow:none}
+.tg-club-box .cc-card:hover{transform:none}

@@ -491,12 +491,13 @@ async function ccOpenTeam(teamCode) {
         if (await ccRefreshTeamMembers(teamCode)) allMembers = ccState._cachedMembers;
         var fixed = ccAutoSquad(teamCode, allMembers, squad);
         ccState._currentGWPoints = 0;
+        ccState._clubView = 'hub';
         ccRenderPitchUI(teamCode, allMembers, fixed, false, 0);
 
         /* النقاط الحيّة تُحسب بالخلفية وتُحدَّث لاحقاً */
         ccCalculateTeamCurrentPoints(teamCode, fixed).then(function(pts) {
             ccState._currentGWPoints = pts;
-            var stillOpen = modal.classList.contains('show') && modal.querySelector('.cc-modal-title') && modal.querySelector('.cc-modal-title').textContent.indexOf(CC_TEAM_NAMES[teamCode]) === 0 && modal.textContent.indexOf('اختيار التشكيلة') === -1 && !ccState._currentEdit;
+            var stillOpen = modal.classList.contains('show') && modal.querySelector('.cc-modal-title') && modal.querySelector('.cc-modal-title').textContent.indexOf(CC_TEAM_NAMES[teamCode]) !== -1 && modal.textContent.indexOf('اختيار التشكيلة') === -1 && !ccState._currentEdit;
             if (stillOpen) ccRenderPitchUI(teamCode, allMembers, fixed, false, pts);
         }).catch(function() {});
     } catch (e) {
@@ -540,6 +541,23 @@ async function ccOpenSquadEditor(teamCode) {
     
     ccRenderPitchUI(teamCode, allMembers, null, true, ccState._currentGWPoints || 0);
 }
+
+/* ===== خطوط الملعب + التنقل بين شاشتي النادي ===== */
+var CC_PITCH_SVG = '<svg class="tg-fpl-lines" viewBox="0 0 390 540" preserveAspectRatio="none" aria-hidden="true">' +
+  '<line x1="38" y1="0" x2="4" y2="540" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/><line x1="352" y1="0" x2="386" y2="540" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/>' +
+  '<line x1="38" y1="10" x2="352" y2="10" stroke="rgba(255,255,255,0.72)" stroke-width="1.6"/><rect x="148" y="0" width="94" height="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>' +
+  '<polygon points="88,10 302,10 318,92 72,92" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/><polygon points="140,10 250,10 258,42 132,42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/>' +
+  '<line x1="20" y1="290" x2="370" y2="290" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/><ellipse cx="195" cy="290" rx="64" ry="44" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/></svg>';
+document.addEventListener('click', function(e) {
+    var t = e.target.closest && e.target.closest('#tgOpenSquadBtn, #tgBackToHubBtn');
+    if (!t) return;
+    var toPitch = t.id === 'tgOpenSquadBtn';
+    var hub = document.getElementById('tgClubHub'), pit = document.getElementById('tgClubPitch');
+    if (!hub || !pit) return;
+    hub.hidden = toPitch; pit.hidden = !toPitch;
+    ccState._clubView = toPitch ? 'pitch' : 'hub';
+    var box = document.querySelector('#ccModal .cc-modal-box'); if (box) box.scrollTop = 0;
+});
 
 function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
     var modal = document.getElementById('ccModal');
@@ -604,35 +622,57 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         return '<div class="cc-card' + selCls + '"' + swapAttr + '><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + ccEscapeHTML(m.entry_name || m.player_name).substring(0,10) + '</div><div class="cc-card-points">' + pts + '</div></div>';
     }
 
-    var html = '<div class="cc-modal-box"><div class="cc-modal-header"><div class="cc-modal-title">' + teamName + (isEdit ? ' — تعديل' : '') + '</div><button class="cc-modal-close" onclick="document.getElementById(\'ccModal\').classList.remove(\'show\')"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div><div class="cc-modal-body">';
-
-    html += ccRenderDeadlineBar(ccState.currentRound);
-
     var stats = ccGetTeamStats(teamCode);
-    html += '<div class="cc-team-stats-bar">' +
-        '<div class="cc-stat-item gw-pts">نقاط الجولة <span>' + gwPoints + '</span></div>' +
-        '<div class="cc-stat-item pts">نقاط الدوري <span>' + stats.pts + '</span></div>' +
-        '<div class="cc-stat-item w">فاز <span>' + stats.w + '</span></div>' +
-        '<div class="cc-stat-item d">تعادل <span>' + stats.d + '</span></div>' +
-        '<div class="cc-stat-item l">خسر <span>' + stats.l + '</span></div>' +
-        '</div>';
+    var score = 0;
+    starters.forEach(function(id) { var mm = id ? membersMap[id] : null; if (mm) score += (mm.event_total || 0); });
+    if (isEdit) ccState._clubView = 'pitch';
+    var view = ccState._clubView || 'hub';
+    var dlHtml = ccRenderDeadlineBar(ccState.currentRound);
+    var closeJs = "document.getElementById('ccModal').classList.remove('show')";
+    var crest = teamLogo ? '<img class="tg-hub-crest" src="./' + teamLogo + '" alt="">' : '';
+
+    var html = '<div class="cc-modal-box tg-club-box">' +
+      '<section class="tg-fpl-hub" id="tgClubHub"' + (view === 'hub' ? '' : ' hidden') + '><div class="tg-hub-card">' +
+        '<div class="tg-hub-header"><div class="tg-hub-club">' + crest +
+          '<div><div class="tg-hub-name cc-modal-title">' + teamName + '</div><div class="tg-hub-sub">فانتازي تليغوت</div></div></div>' +
+          '<button type="button" class="tg-icon-btn cc-modal-close" data-close-modal onclick="' + closeJs + '"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div>' +
+        '<div class="tg-gw-tag">الجولة ' + ccState.currentRound + '</div>' +
+        '<div class="tg-hub-stats">' +
+          '<div><div class="tg-stat-num">' + stats.pts + '</div><div class="tg-stat-lbl">نقاط الدوري</div></div>' +
+          '<div><div class="tg-stat-num main">' + gwPoints + '</div><div class="tg-stat-lbl">النقاط</div></div>' +
+          '<div><div class="tg-stat-num">' + score + '</div><div class="tg-stat-lbl">السكور</div></div></div>' +
+        '<div class="tg-hairline"></div>' +
+        '<div class="tg-hub-deadline">' + dlHtml + '</div>' +
+        '<button type="button" class="tg-single-btn" id="tgOpenSquadBtn"><span class="tg-icon tg-icon-sm tg-icon-users"></span><span>التشكيلة</span></button>' +
+      '</div></section>' +
+      '<section class="tg-fpl-pitch-view" id="tgClubPitch"' + (view === 'pitch' ? '' : ' hidden') + '>' +
+        '<div class="tg-pitch-topbar"><button type="button" class="tg-icon-btn" id="tgBackToHubBtn">→</button>' +
+          '<div class="tg-pitch-title">التشكيلة — ' + teamName + (isEdit ? ' (تعديل)' : '') + '</div>' +
+          '<button type="button" class="tg-icon-btn" onclick="' + closeJs + '"><span class="tg-icon tg-icon-sm tg-icon-close"></span></button></div>' +
+        '<div class="tg-pitch-sub">' + dlHtml + '</div>' +
+        '<div class="tg-top-stats-4">' +
+          '<div class="tg-s-tile highlight gw-pts"><span class="lbl">نقاط الجولة</span><span class="val">' + gwPoints + '</span></div>' +
+          '<div class="tg-s-tile pts"><span class="lbl">نقاط الدوري</span><span class="val">' + stats.pts + '</span></div>' +
+          '<div class="tg-s-tile"><span class="lbl">السكور</span><span class="val">' + score + '</span></div>' +
+          '<div class="tg-s-tile"><span class="lbl">ف / ت / خ</span><span class="val wdl"><b class="c-w">' + stats.w + '</b>-<b class="c-d">' + stats.d + '</b>-<b class="c-l">' + stats.l + '</b></span></div></div>' +
+        '<div class="cc-modal-body tg-pitch-body">';
 
     if (starters.length === 0 && !isEdit) {
         html += '<div class="tg-empty cc-empty">لم يتم اختيار تشكيلة لهذه الجولة.</div>';
         if (typeof isAdmin === 'function' && isAdmin() && !deadlinePassed) { html += '<button class="cc-action-btn" onclick="ccOpenSquadEditor(\'' + teamCode + '\')">تعديل التشكيلة</button>'; }
     } else {
-        html += '<div class="cc-pitch-wrapper"><div class="cc-pitch"><div class="cc-pitch-top-white"></div>';
+        html += '<div class="cc-pitch-wrapper"><div class="cc-pitch">' + CC_PITCH_SVG + '<div class="cc-pitch-top-white"></div>';
         if (teamLogo) { html += '<div class="cc-team-logo-top"><img src="./' + teamLogo + '"></div>'; }
         html += '<div class="cc-players-container">';
         
-        html += '<div class="cc-row cc-row-fwd">' + starters.slice(8, 11).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 8 + i); }).join('') + '</div>';
-        html += '<div class="cc-row cc-row-mid">' + starters.slice(5, 8).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 5 + i); }).join('') + '</div>';
-        html += '<div class="cc-row cc-row-def">' + starters.slice(1, 5).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 1 + i); }).join('') + '</div>';
         html += '<div class="cc-row cc-row-gk">' + starters.slice(0, 1).map(function(id, i) { return createCard(id, bonus.includes(id), true, 'starters', 0 + i); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-def">' + starters.slice(1, 5).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 1 + i); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-mid">' + starters.slice(5, 8).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 5 + i); }).join('') + '</div>';
+        html += '<div class="cc-row cc-row-fwd">' + starters.slice(8, 11).map(function(id, i) { return createCard(id, bonus.includes(id), false, 'starters', 8 + i); }).join('') + '</div>';
         html += '</div></div></div>';
 
         if (bench.length > 0) {
-            html += '<div class="cc-bench-wrapper"><div class="cc-bench-title">الدكة</div><div class="cc-bench-row">' + bench.map(function(id, i) { return createCard(id, false, false, 'bench', i); }).join('') + '</div></div>';
+            html += '<div class="cc-bench-wrapper"><div class="cc-bench-title">البدلاء (2)</div><div class="cc-bench-row">' + bench.map(function(id, i) { return createCard(id, false, false, 'bench', i); }).join('') + '</div></div>';
         }
         if (bonus.length > 0) {
             var fplData = ccState.fplData;
@@ -668,7 +708,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
             }
         }
     }
-    html += '</div></div>';
+    html += '</div></section></div>';
     modal.innerHTML = html;
 }
 
