@@ -598,7 +598,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         
         var m = membersMap[id];
         if (!m) return '';
-        var pts = m.total || 0;
+        var pts = m.event_total || 0;
         var shirtHtml = shirtUrl ? '<img src="' + shirtUrl + '" onerror="this.style.display=\'none\'">' : '';
         
         return '<div class="cc-card' + selCls + '"' + swapAttr + '><div class="cc-card-shirt">' + shirtHtml + '</div><div class="cc-card-name">' + ccEscapeHTML(m.entry_name || m.player_name).substring(0,10) + '</div><div class="cc-card-points">' + pts + '</div></div>';
