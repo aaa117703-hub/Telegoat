@@ -89,13 +89,13 @@ function switchTab(tabName) {
             return;
         }
 
-        if (tabName === 'cup' && isLocked('champions')) {
-            showSectionMaintenance('بطولة دوري التليغوت');
+        if (tabName === 'cup' && isLocked('cup')) {
+            showSectionMaintenance('الكأس');
             return;
         }
 
         if (tabName === 'champions' && isLocked('champions')) {
-            showSectionMaintenance('كأس Goat');
+            showSectionMaintenance('الدوري');
             return;
         }
     }

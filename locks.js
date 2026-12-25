@@ -9,7 +9,8 @@ window.sectionLocks = {
     standings: false,
     totw:      false,
     stats:     false,
-    champions: true
+    champions: true,
+    cup:       true
 };
 
 window.pendingLocks = {
@@ -17,7 +18,8 @@ window.pendingLocks = {
     standings: false,
     totw:      false,
     stats:     false,
-    champions: true
+    champions: true,
+    cup:       true
 };
 
 const LOCK_PIN = '024680';
@@ -29,7 +31,8 @@ const SECTIONS = [
     { key: 'standings', label: 'الترتيب',       icon: 'tg-icon-trophy' },
     { key: 'totw',      label: 'TOTW',          icon: 'tg-icon-star'   },
     { key: 'stats',     label: 'الإحصائيات',    icon: 'tg-icon-chart'  },
-    { key: 'champions', label: 'كأس Goat', icon: 'tg-icon-trophy' }
+    { key: 'champions', label: 'الدوري', icon: 'tg-icon-shield' },
+    { key: 'cup',       label: 'الكأس',  icon: 'tg-icon-trophy' }
 ];
 
 
