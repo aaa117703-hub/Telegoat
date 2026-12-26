@@ -53,3 +53,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tg-bottom-nav{max-width:100vw;box-sizing:border-box}
 .tg-bottom-nav .tg-bottom-nav-item{min-height:48px}
 @media (max-width:600px){.tg-bottom-nav .tg-bottom-nav-item{font-size:10px}}
+
+/* ===== قياسات الموبايل الكاملة ===== */
+body.is-settings-tab .round-selector-row,body.is-settings-tab .header{display:none !important}
+html[data-scale="sm"]{--tg-fs:.9;--tg-btn:.9}
+html[data-scale="lg"]{--tg-fs:1.2;--tg-btn:1.15}
+.round-selector-row,.header{zoom:var(--tg-fs,1)}
+@media (max-width:600px){
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important}
+  .main-container{max-width:100% !important;padding-left:0 !important;padding-right:0 !important}
+  .tab-content{padding-left:10px;padding-right:10px}
+  .tg-bottom-nav{position:fixed;left:0;right:0;bottom:0;width:100%;border-radius:18px 18px 0 0;padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+  .tg-bottom-nav .tg-bottom-nav-item{min-height:calc(50px * var(--tg-btn,1));font-size:9px}
+}
+html[data-theme="light"] .round-select-pill,html[data-theme="light"] .nav-arrow-btn{background:#FFFFFF !important;border:1px solid var(--border) !important;color:var(--text-primary) !important}
+html[data-theme="light"] .round-indicator{color:#5B21B6 !important;-webkit-text-fill-color:#5B21B6 !important;background:none !important}

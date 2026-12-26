@@ -145,6 +145,7 @@ function switchTab(tabName) {
 
 function tgNavSync() {
     var cur = (typeof activeTab !== 'undefined' && activeTab) ? activeTab : 'fixtures';
+    document.body.classList.toggle('is-settings-tab', cur === 'settings');
     document.querySelectorAll('.tg-bottom-nav-item').forEach(function (btn) {
         btn.classList.toggle('active', btn.dataset.tab === cur);
     });
