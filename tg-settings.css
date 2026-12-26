@@ -68,3 +68,8 @@ html[data-scale="lg"]{--tg-fs:1.2;--tg-btn:1.15}
 }
 html[data-theme="light"] .round-select-pill,html[data-theme="light"] .nav-arrow-btn{background:#FFFFFF !important;border:1px solid var(--border) !important;color:var(--text-primary) !important}
 html[data-theme="light"] .round-indicator{color:#5B21B6 !important;-webkit-text-fill-color:#5B21B6 !important;background:none !important}
+@media (max-width:600px){
+  #captureFixtures .team-box{min-width:0 !important;gap:6px !important}
+  #captureFixtures .team-box.home > span:first-child,#captureFixtures .team-box.away > span:last-child{max-width:none !important;overflow:visible !important;text-overflow:clip !important;white-space:nowrap}
+  #captureFixtures .match-score-center{min-width:96px !important;width:auto !important}
+}
