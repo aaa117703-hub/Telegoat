@@ -47,7 +47,9 @@ html[data-theme="light"] .tg-bottom-nav .tg-bottom-nav-item{color:#2D2640}
 .tg-bottom-nav .tg-bottom-nav-item:active{transform:scale(.95)}
 
 /* ===== ضبط قياسات الموبايل: منع التصغير التلقائي والفيض الأفقي ===== */
-html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
+html,body{width:100%;max-width:100%;margin:0}
+html{overflow-x:hidden}
+body{overflow-x:clip !important;overflow-y:visible !important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tab-content{width:100%;max-width:100%;box-sizing:border-box;overflow-x:clip}
 .tg-bottom-nav{max-width:100vw;box-sizing:border-box}
