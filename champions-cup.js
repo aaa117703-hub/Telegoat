@@ -639,7 +639,7 @@ function ccRenderPitchUI(teamCode, allMembers, squad, isEdit, gwPoints) {
         '<div class="tg-gw-tag">الجولة ' + ccState.currentRound + '</div>' +
         '<div class="tg-hub-stats">' +
           '<div><div class="tg-stat-num">' + stats.pts + '</div><div class="tg-stat-lbl">نقاط الدوري</div></div>' +
-          '<div><div class="tg-stat-num main">' + gwPoints + '</div><div class="tg-stat-lbl">النقاط</div></div>' +
+          '<div><div class="tg-stat-num main">' + gwPoints + '</div><div class="tg-stat-lbl">نقاط الجولة</div></div>' +
           '<div><div class="tg-stat-num">' + score + '</div><div class="tg-stat-lbl">السكور</div></div></div>' +
         '<div class="tg-hairline"></div>' +
         '<div class="tg-hub-deadline">' + dlHtml + '</div>' +
