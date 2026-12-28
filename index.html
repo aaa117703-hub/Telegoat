@@ -817,7 +817,8 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <link rel="stylesheet" href="manager-squad.css?v=20261018">
 <link rel="stylesheet" href="manager-hub.css?v=20261018">
 <link rel="stylesheet" href="theme.css?v=20261224b">
-<link rel="stylesheet" href="tg-settings.css?v=7">
+<link rel="stylesheet" href="league-lineups.css?v=1">
+<link rel="stylesheet" href="tg-settings.css?v=8">
 <script>try{var r=document.documentElement,t=localStorage.getItem("tg_theme"),s=localStorage.getItem("tg_scale");if(t)r.setAttribute("data-theme",t);if(s)r.setAttribute("data-scale",s)}catch(e){}</script>
 <link rel="stylesheet" href="charts.css?v=20261018">
 <link rel="stylesheet" href="splash.css?v=20261224">
@@ -1045,6 +1046,10 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
         </div>
     </div>
     <!-- ==================== END TELEGOAT CUP ==================== -->
+
+    <div id="lineupsTab" class="tab-content">
+        <div id="llLineupPanel" style="display:none;"></div>
+    </div>
 
     <div id="settingsTab" class="tab-content">
       <div class="tg-set">
@@ -1277,6 +1282,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <script src="clubs.js?v=18"></script>
 <script src="team-view.js?v=1"></script>
 <script src="main.js?v=6"></script>
+<script src="league-lineups.js?v=1"></script>
 <script src="tg-settings.js?v=3"></script>
 <script src="leagues-admin.js?v=2"></script>
 <script src="champions-cup.js?v=44"></script>
@@ -1341,6 +1347,9 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
   </button>
   <button class="tg-bottom-nav-item" data-tab="stats" onclick="switchTab('stats')">
     <span class="tg-icon tg-icon-chart"></span><span>إحصائيات</span>
+  </button>
+  <button class="tg-bottom-nav-item" data-tab="lineups" onclick="switchTab('lineups')">
+    <span class="tg-icon tg-icon-clipboard"></span><span>التشكيلات</span>
   </button>
   <button class="tg-bottom-nav-item" data-tab="settings" onclick="switchTab('settings')">
     <span class="tg-icon tg-icon-gear"></span><span>الإعدادات</span>
