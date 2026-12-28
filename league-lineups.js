@@ -45,7 +45,7 @@ function adm() {
 }
 function toast(m, ok, ms) { if (typeof showToast === 'function') showToast(m, ok, ms || 2500); }
 function curRound() { return (typeof currentRound !== 'undefined' && currentRound) ? currentRound : 1; }
-function matchesOf(r) { return (window.matchweeks && window.matchweeks[r]) || []; }
+function matchesOf(r) { var mw = (typeof matchweeks !== 'undefined') ? matchweeks : window.matchweeks; return (mw && mw[r]) || []; }
 function allTeamCodes() { return (typeof teamsMap !== 'undefined') ? Object.keys(teamsMap) : []; }
 
 /* ---------------- بيانات FPL ---------------- */
@@ -106,7 +106,7 @@ async function roundPoints(round, force) {
 
     if ((info.finished || (info.cur && round < info.cur)) && window.sbResults) {
         try {
-            var res = await window.sbResults.from('manager_history').select('entry, points').eq('event', round);
+            var res = await window.sbClient.from('manager_history').select('entry, points').eq('event', round);
             if (!res.error && res.data && res.data.length) {
                 res.data.forEach(function (r) { map[r.entry] = r.points || 0; });
                 src = 'history';

@@ -501,3 +501,4 @@ const matchweeks = {
     ]
 
 };
+window.matchweeks = matchweeks;

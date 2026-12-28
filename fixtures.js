@@ -274,6 +274,7 @@ function renderFixtures() {
                     '</div>' +
                 '</div>';
         });
+        if (typeof llAfterRenderFixtures === 'function') { try { llAfterRenderFixtures(currentRound, matches); } catch (e) {} }
     } catch (e) {
         console.error('renderFixtures error:', e);
     }

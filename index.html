@@ -818,7 +818,8 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <link rel="stylesheet" href="manager-hub.css?v=20261018">
 <link rel="stylesheet" href="theme.css?v=20261224b">
 <link rel="stylesheet" href="league-lineups.css?v=1">
-<link rel="stylesheet" href="tg-settings.css?v=8">
+<link rel="stylesheet" href="totw-live.css?v=1">
+<link rel="stylesheet" href="tg-settings.css?v=9">
 <script>try{var r=document.documentElement,t=localStorage.getItem("tg_theme"),s=localStorage.getItem("tg_scale");if(t)r.setAttribute("data-theme",t);if(s)r.setAttribute("data-scale",s)}catch(e){}</script>
 <link rel="stylesheet" href="charts.css?v=20261018">
 <link rel="stylesheet" href="splash.css?v=20261224">
@@ -939,6 +940,8 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
             <button class="edit-action-btn clear-round-btn" id="clearRoundBtn" onclick="clearCurrentRound()">Clear</button>
             <button class="edit-action-btn download-action-btn" onclick="downloadAsImage(3)">Download</button>
         </div>
+
+        <div id="llAdminBar" class="ll-admin-bar"></div>
 
         <div id="captureFixtures" class="export-area">
             <div class="fixtures-header-box">
@@ -1264,11 +1267,11 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 
 <!-- ⚡ تحديث جميع أرقام الإصدارات للـ JS -->
 <script src="config.js?v=13"></script>
-<script src="locks.js?v=22"></script>
+<script src="locks.js?v=24"></script>
 <script src="teams.js?v=2"></script>
-<script src="matchweeks.js?v=2"></script>
+<script src="matchweeks.js?v=3"></script>
 <script src="supabase.js?v=14"></script>
-<script src="fixtures.js?v=55"></script>
+<script src="fixtures.js?v=56"></script>
 <script src="standings.js?v=9"></script>
 <script src="download.js?v=26"></script>
 <script src="players-teams.js?v=98"></script>
@@ -1282,7 +1285,9 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 <script src="clubs.js?v=18"></script>
 <script src="team-view.js?v=1"></script>
 <script src="main.js?v=6"></script>
-<script src="league-lineups.js?v=1"></script>
+<script src="ticker.js?v=1"></script>
+<script src="totw-live.js?v=1"></script>
+<script src="league-lineups.js?v=3"></script>
 <script src="tg-settings.js?v=3"></script>
 <script src="leagues-admin.js?v=2"></script>
 <script src="champions-cup.js?v=44"></script>
@@ -1329,6 +1334,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
 })();
 </script>
 
+<div class="tg-nav-wrap"><div id="tkHost" class="tk-host"></div>
 <nav class="tg-bottom-nav" aria-label="التنقل الرئيسي">
   <button class="tg-bottom-nav-item active" data-tab="fixtures" onclick="switchTab('fixtures')">
     <span class="tg-icon tg-icon-ball"></span><span>المواجهات</span>
@@ -1354,7 +1360,7 @@ tr.pos-20{background:linear-gradient(90deg, rgba(239,68,68,0.30) 0%, rgba(239,68
   <button class="tg-bottom-nav-item" data-tab="settings" onclick="switchTab('settings')">
     <span class="tg-icon tg-icon-gear"></span><span>الإعدادات</span>
   </button>
-</nav>
+</nav></div>
 
 </body>
 </html>

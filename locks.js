@@ -10,7 +10,8 @@ window.sectionLocks = {
     totw:      false,
     stats:     false,
     champions: true,
-    cup:       true
+    cup:       true,
+    month:     true
 };
 
 window.pendingLocks = {
@@ -32,7 +33,8 @@ const SECTIONS = [
     { key: 'totw',      label: 'TOTW',          icon: 'tg-icon-star'   },
     { key: 'stats',     label: 'الإحصائيات',    icon: 'tg-icon-chart'  },
     { key: 'champions', label: 'الدوري', icon: 'tg-icon-shield' },
-    { key: 'cup',       label: 'الكأس',  icon: 'tg-icon-trophy' }
+    { key: 'cup',       label: 'الكأس',  icon: 'tg-icon-trophy' },
+    { key: 'month',     label: 'تشكيلة الشهر', icon: 'tg-icon-star' }
 ];
 
 
@@ -252,6 +254,10 @@ function openSettingsMain() {
         '<button class="settings-item" onclick="tgOpenLeaguesAdmin()">' +
             '<span class="si-icon"><span class="tg-icon tg-icon-lg tg-icon-trophy"></span></span>' +
             '<span class="si-label">الدوريات</span>' +
+        '</button>' +
+        '<button class="settings-item" onclick="openSettingsTicker()">' +
+            '<span class="si-icon"><span class="tg-icon tg-icon-lg tg-icon-star"></span></span>' +
+            '<span class="si-label">شريط الأخبار</span>' +
         '</button>' +
         '<button class="settings-item" onclick="openSettingsLocks()">' +
             '<span class="si-icon"><span class="tg-icon tg-icon-lg tg-icon-lock"></span></span>' +
