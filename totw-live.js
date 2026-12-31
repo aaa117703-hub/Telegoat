@@ -122,16 +122,43 @@ window.getManagersForMonth = async function (monthNum) {
 
 /* ---------------- سحب/تحديث التاريخ (زر الإطلاق) ---------------- */
 
+async function tlFetchHistory(entry, rounds) {
+    var out = [];
+    for (var i = 0; i < rounds.length; i++) {
+        try {
+            var r = await fetch('https://fpl-api.aaa117703.workers.dev/?type=picks&entry=' + entry + '&gw=' + rounds[i]);
+            if (!r.ok) continue;
+            var j = await r.json();
+            var h = j && j.entry_history;
+            if (!h || h.event == null) continue;
+            out.push({ entry: entry, event: h.event, points: h.points || 0,
+                       total_points: h.total_points || 0, overall_rank: h.overall_rank || h.rank || 0 });
+        } catch (e) {}
+    }
+    return out;
+}
+async function tlSaveHistory(rows) {
+    if (!window.sbClient || !rows.length) return false;
+    var q = await window.sbClient.from('manager_history').upsert(rows, { onConflict: 'entry,event' });
+    if (q && q.error) { console.error('[TL] save', q.error); return false; }
+    return true;
+}
+
 async function refreshHistory(progress) {
     var managers = (typeof getAllManagersCached === 'function') ? await getAllManagersCached(true) : [];
     managers = (managers || []).filter(function (m) { return m && m.entry; });
     if (!managers.length) throw new Error('لا توجد قائمة مديرين');
-    if (typeof fetchManagerHistory !== 'function' || typeof saveHistoryBatch !== 'function') throw new Error('backfill غير متاح');
+    var events = await loadEvents(true);
+    var now = Date.now();
+    // الجولات المنتهية/الجارية خلال آخر ~50 يوماً (تكفي الأسبوع والشهر الحالي)
+    var rounds = events.filter(function (e) { return (e.finished || e.current) && e.deadline <= now && e.deadline >= now - 50 * 86400e3; })
+                       .map(function (e) { return e.id; });
+    if (!rounds.length) throw new Error('لا توجد جولات منتهية');
     var rows = [], done = 0, idx = 0, POOL = 8;
     async function worker() {
         while (idx < managers.length) {
             var m = managers[idx++];
-            var h = await fetchManagerHistory(m.entry);
+            var h = await tlFetchHistory(m.entry, rounds);
             h.forEach(function (r) { rows.push(r); });
             done++;
             if (progress && done % 20 === 0) progress(done, managers.length);
@@ -141,7 +168,7 @@ async function refreshHistory(progress) {
     await Promise.all(ws);
     if (!rows.length) throw new Error('لم يصل أي تاريخ من FPL');
     for (var s = 0; s < rows.length; s += 500) {
-        var ok = await saveHistoryBatch(rows.slice(s, s + 500));
+        var ok = await tlSaveHistory(rows.slice(s, s + 500));
         if (!ok) throw new Error('فشل الحفظ في قاعدة البيانات');
     }
     return { managers: managers.length, rows: rows.length };
