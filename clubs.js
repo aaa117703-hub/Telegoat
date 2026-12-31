@@ -648,6 +648,7 @@ document.addEventListener('DOMContentLoaded', function() {
 const CLUBS_FPL_LEAGUES = Object.assign({}, window.TG_LEAGUE_MAP);
 async function clubsSyncFromFpl(force) {
     try {
+        return; /* معطّل: التحديث صار من قاعدة البيانات كل 24 ساعة */
         if (!window.sbClient ||  typeof PLAYERS_TEAMS === 'undefined') return;
         const KEY = 'tg_clubs_sync_ts4';
         if (!force && Date.now() - parseInt(localStorage.getItem(KEY) || '0', 10) < 24 * 3600 * 1000) return;
