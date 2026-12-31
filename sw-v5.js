@@ -2,7 +2,7 @@
 // Telegram Goat - Service Worker v5
 // ============================================================
 
-const SW_VERSION    = 'telegoat-v54';
+const SW_VERSION    = 'telegoat-v55';
 const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
 self.addEventListener('install', (event) => {
@@ -64,4 +64,23 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+
+/* ===== Web Push: إشعار الديدلاين والتطبيق مغلق ===== */
+self.addEventListener('push', function (event) {
+  var d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { title: 'TELEGOAT', body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'TELEGOAT', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'tg-deadline', renotify: true,
+    dir: 'rtl', lang: 'ar', data: { url: d.url || '/' }
+  }));
+});
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) return list[i].focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

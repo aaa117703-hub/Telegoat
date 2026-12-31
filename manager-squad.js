@@ -300,6 +300,7 @@ async function openSquadModal(entryId, managerName){
                 '</div>' +
                 content +
             '</div>';
+        try { if (window.tgMhAppend) window.tgMhAppend(modal, entryId); } catch (e) {}
 
         // ✅ التحديث التلقائي كل 5 دقايق (300,000 مللي ثانية)
         window._squadLiveInt = setInterval(async () => {
@@ -320,6 +321,7 @@ async function openSquadModal(entryId, managerName){
                             '<div class="squad-modal-manager">' + escapeHTML(managerName || 'Squad') + '</div>' +
                             '<div class="squad-modal-subtitle">GW ' + usedGw + ' Squad (Live)</div>' +
                         '</div>' + freshContent;
+                    try { if (window.tgMhAppend) window.tgMhAppend(modal, entryId); } catch (e) {}
                 }
             } catch(err) {
                 console.warn('[SQUAD] Auto-refresh failed:', err.message);

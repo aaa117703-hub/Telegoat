@@ -183,6 +183,7 @@ function showImageModal(blob, filename) {
         '</div>' +
         '<img id="dlImagePreview" src="' + url + '" style="max-width:100%;max-height:65vh;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,0.8);border:2px solid #7C3AED;margin:8px 0;background:transparent;" />' +
         '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:20px;">' +
+            '<button id="dlShareBtn" style="padding:12px 22px;background:linear-gradient(135deg,#8B5CF6,#7C3AED);color:#fff;border:none;border-radius:24px;font-weight:900;font-size:14px;box-shadow:0 4px 14px rgba(124,58,237,0.5);cursor:pointer;font-family:inherit;">📤 مشاركة</button>' +
             '<button id="dlDirectBtn" style="padding:12px 22px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;border-radius:24px;font-weight:900;font-size:14px;letter-spacing:0.5px;box-shadow:0 4px 14px rgba(124,58,237,0.5);cursor:pointer;font-family:inherit;">📥 تحميل مباشر</button>' +
             '<button id="dlCloseBtn" style="padding:12px 22px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border:none;border-radius:24px;font-weight:900;font-size:14px;letter-spacing:0.5px;box-shadow:0 4px 14px rgba(239,68,68,0.5);cursor:pointer;font-family:inherit;">✕ إغلاق</button>' +
         '</div>' +
@@ -191,6 +192,19 @@ function showImageModal(blob, filename) {
         '</div>';
 
     document.body.appendChild(modal);
+
+    modal.querySelector('#dlShareBtn').addEventListener('click', async function() {
+        try {
+            var f = new File([blob], filename || 'telegoat.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) {
+                await navigator.share({ files: [f], title: 'TELEGOAT', text: 'TELEGOAT — ' + (document.getElementById('currentRoundTitle') ? document.getElementById('currentRoundTitle').textContent : '') });
+            } else if (navigator.share) {
+                await navigator.share({ title: 'TELEGOAT', url: location.href });
+            } else {
+                if (typeof showToast === 'function') showToast('المشاركة غير مدعومة — استخدم التحميل المباشر', false, 3000);
+            }
+        } catch (e) { /* ألغى المستخدم */ }
+    });
 
     modal.querySelector('#dlDirectBtn').addEventListener('click', function() {
         try {

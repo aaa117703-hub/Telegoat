@@ -1,0 +1,86 @@
+/* home-card.js — بطاقة رئيسية أعلى المواجهات: أقرب ديدلاين + آخر نتيجة + أفضل مدير بالجولة */
+(function () {
+    var DL = null, timer = null;
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function two(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function lastResult() {
+        try {
+            var best = null;
+            Object.keys(scoresStorage || {}).forEach(function (k) {
+                var m = /^r(\d+)_m(\d+)_home$/.exec(k); if (!m) return;
+                var r = +m[1], i = +m[2];
+                var h = scoresStorage[k], a = scoresStorage['r' + r + '_m' + i + '_away'];
+                if (h === '' || h == null || a === '' || a == null) return;
+                if (!best || r > best.r || (r === best.r && i > best.i)) best = { r: r, i: i, h: h, a: a };
+            });
+            if (!best) return null;
+            var mw = (typeof matchweeks !== 'undefined' ? matchweeks : window.matchweeks) || {};
+            var match = (mw[best.r] || [])[best.i]; if (!match) return null;
+            var th = teamsMap[match[0]] || { name: match[0], logo: '' }, ta = teamsMap[match[1]] || { name: match[1], logo: '' };
+            return { r: best.r, h: best.h, a: best.a, th: th, ta: ta };
+        } catch (e) { return null; }
+    }
+
+    async function nextDeadline() {
+        try {
+            if (typeof fetchBootstrapForCountdown !== 'function') return null;
+            var bs = await fetchBootstrapForCountdown();
+            var now = Date.now();
+            var ev = ((bs && bs.events) || []).filter(function (e) { return e.deadline_time && new Date(e.deadline_time).getTime() > now; })
+                .sort(function (a, b) { return a.id - b.id; })[0];
+            return ev ? { id: ev.id, t: new Date(ev.deadline_time).getTime() } : null;
+        } catch (e) { return null; }
+    }
+
+    async function topManager() {
+        try {
+            if (!window.sbClient) return null;
+            var l = await window.sbClient.from('manager_history').select('event').order('event', { ascending: false }).limit(1);
+            var ev = l && l.data && l.data[0] && l.data[0].event; if (!ev) return null;
+            var q = await window.sbClient.from('manager_history').select('entry, points').eq('event', ev).order('points', { ascending: false }).limit(1);
+            var row = q && q.data && q.data[0]; if (!row) return null;
+            var all = (typeof getAllManagersCached === 'function') ? await getAllManagersCached() : [];
+            var m = all.filter(function (x) { return x.entry === row.entry; })[0] || {};
+            return { ev: ev, pts: row.points, name: m.player_name || m.entry_name || ('#' + row.entry), team: (typeof findPlayerTeam === 'function' && findPlayerTeam(m.player_name || '')) || '' };
+        } catch (e) { return null; }
+    }
+
+    function cd() {
+        var el = document.getElementById('tgHomeCd'); if (!el || !DL) return;
+        var s = Math.max(0, Math.floor((DL.t - Date.now()) / 1000));
+        var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+        el.textContent = (d ? d + 'ي ' : '') + two(h) + ':' + two(m) + ':' + two(x);
+    }
+
+    function cell(inner) { return '<div style="flex:1 1 140px;min-width:0;padding:10px;border-radius:14px;background:rgba(124,58,237,.10);border:1px solid rgba(139,92,246,.28)">' + inner + '</div>'; }
+    function lab(t) { return '<div style="font-size:10px;color:#A78BFA;font-weight:800;margin-bottom:4px">' + t + '</div>'; }
+
+    async function render() {
+        var host = document.getElementById('tgHome'); if (!host) return;
+        var res = lastResult();
+        var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;direction:rtl">';
+        html += cell(lab('⏳ أقرب ديدلاين') + '<div id="tgHomeCd" style="font-size:18px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums">--:--:--</div><div id="tgHomeGw" style="font-size:10px;color:#9CA3AF"></div>');
+        html += cell(lab('⚽ آخر نتيجة') + (res ?
+            '<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:800;color:#fff"><span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(res.th.name) + '</span><b style="color:#C4B5FD;font-size:16px">' + esc(res.h) + ' - ' + esc(res.a) + '</b><span style="flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(res.ta.name) + '</span></div><div style="font-size:10px;color:#9CA3AF;text-align:center">GW' + res.r + '</div>'
+            : '<div style="font-size:12px;color:#9CA3AF">لا توجد نتائج بعد</div>'));
+        html += cell(lab('👑 أفضل مدير') + '<div id="tgHomeTop" style="font-size:12px;color:#9CA3AF">…</div>');
+        html += '</div>';
+        host.innerHTML = html;
+        nextDeadline().then(function (d) {
+            DL = d; var g = document.getElementById('tgHomeGw');
+            if (!d) { var c = document.getElementById('tgHomeCd'); if (c) c.textContent = '—'; return; }
+            if (g) g.textContent = 'GW' + d.id;
+            cd(); clearInterval(timer); timer = setInterval(cd, 1000);
+        });
+        topManager().then(function (t) {
+            var el = document.getElementById('tgHomeTop'); if (!el) return;
+            el.innerHTML = t ? '<div style="font-size:13px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.name) + '</div><div style="font-size:11px;color:#34D399">' + t.pts + ' نقطة · GW' + t.ev + '</div>' : '—';
+        });
+    }
+
+    window.tgHomeRender = render;
+    function boot() { setTimeout(render, 1200); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+})();
