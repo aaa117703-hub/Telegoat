@@ -1540,3 +1540,26 @@ body::before {
     .tg-bottom-nav-item { font-size: 9.5px; padding: 6px 0; }
     .tg-bottom-nav-item span:last-child { white-space: nowrap; }
 }
+
+/* ===== Coming soon (الكأس) ===== */
+#sectionMaintenance .cs-bg{position:absolute;inset:0;overflow:hidden;z-index:0;background:radial-gradient(120% 80% at 50% 0%,#1d1535 0%,#0f0f14 70%)}
+#sectionMaintenance .cs-orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;will-change:transform}
+#sectionMaintenance .cs-o1{width:280px;height:280px;background:#7C3AED;top:-60px;left:-60px;animation:csF1 11s ease-in-out infinite alternate}
+#sectionMaintenance .cs-o2{width:240px;height:240px;background:#A78BFA;bottom:-40px;right:-50px;animation:csF2 13s ease-in-out infinite alternate}
+#sectionMaintenance .cs-o3{width:180px;height:180px;background:#4C1D95;top:45%;left:40%;animation:csF3 9s ease-in-out infinite alternate}
+#sectionMaintenance .cs-grid{position:absolute;inset:-50%;background-image:linear-gradient(rgba(167,139,250,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.10) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(60deg);animation:csGrid 6s linear infinite}
+#sectionMaintenance .cs-box{position:relative;z-index:1;text-align:center;padding:36px 28px;max-width:320px;font-family:var(--font-ar)}
+#sectionMaintenance .cs-trophy{font-size:54px;color:#C4B5FD;animation:csFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(167,139,250,.65))}
+#sectionMaintenance .cs-box h2{font-size:34px;margin:10px 0 6px;color:#fff !important;letter-spacing:1px;text-shadow:0 0 24px rgba(167,139,250,.7)}
+#sectionMaintenance .cs-box p{margin:0 0 14px}
+#sectionMaintenance .cs-dots{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+#sectionMaintenance .cs-dots i{width:8px;height:8px;border-radius:50%;background:#A78BFA;animation:csDot 1.2s ease-in-out infinite}
+#sectionMaintenance .cs-dots i:nth-child(2){animation-delay:.2s}
+#sectionMaintenance .cs-dots i:nth-child(3){animation-delay:.4s}
+@keyframes csF1{to{transform:translate(120px,160px) scale(1.2)}}
+@keyframes csF2{to{transform:translate(-140px,-120px) scale(1.15)}}
+@keyframes csF3{to{transform:translate(-90px,70px) scale(.8)}}
+@keyframes csGrid{to{transform:perspective(500px) rotateX(60deg) translateY(44px)}}
+@keyframes csFloat{50%{transform:translateY(-10px)}}
+@keyframes csDot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){#sectionMaintenance .cs-orb,#sectionMaintenance .cs-grid,#sectionMaintenance .cs-trophy,#sectionMaintenance .cs-dots i{animation:none}}

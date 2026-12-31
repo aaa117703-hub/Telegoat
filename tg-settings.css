@@ -95,3 +95,4 @@ html[data-theme="light"] .tg-nav-wrap #tkHost #tkBar{background:#fff;border-colo
 html[data-theme="light"] #tkBar *{color:var(--text-primary) !important}
 body:has(#tkBar.on){padding-bottom:calc(122px * var(--tg-btn,1) + env(safe-area-inset-bottom,0px)) !important}
 @media (max-width:600px){.tg-nav-wrap .tg-bottom-nav{border-radius:18px 18px 0 0}}
+body:has(#sectionMaintenance.show) .tg-nav-wrap{z-index:99998}

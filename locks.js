@@ -4,6 +4,9 @@
    - champions مقفول افتراضياً
 ========================================================= */
 
+/* الكأس: قريباً — مقفول للزوار، الأدمن فقط يدخل ويبدأ القرعة. للفتح: false */
+window.TG_CUP_COMING_SOON = true;
+
 window.sectionLocks = {
     fixtures:  false,
     standings: false,
@@ -79,6 +82,7 @@ async function loadLocks() {
                 window.sectionLocks[row.section] = row.is_locked === true;
             }
         });
+        if (window.TG_CUP_COMING_SOON) window.sectionLocks.cup = true;
     } catch (e) {
         console.error('[Locks] load exception:', e);
     }
@@ -130,6 +134,20 @@ function showSectionMaintenance(sectionName) {
         overlay = document.createElement('div');
         overlay.id = 'sectionMaintenance';
         document.body.appendChild(overlay);
+    }
+
+    if (sectionName === 'الكأس') {
+        overlay.innerHTML =
+            '<div class="cs-bg" aria-hidden="true"><i class="cs-orb cs-o1"></i><i class="cs-orb cs-o2"></i><i class="cs-orb cs-o3"></i><i class="cs-grid"></i></div>' +
+            '<div class="cs-box">' +
+                '<div class="cs-trophy"><span class="tg-icon tg-icon-xl tg-icon-trophy"></span></div>' +
+                '<h2>قريباً</h2>' +
+                '<p>بطولة الكأس تنطلق قريباً</p>' +
+                '<div class="cs-dots"><i></i><i></i><i></i></div>' +
+                '<div class="maint-team">TELEGRAM GOAT</div>' +
+            '</div>';
+        overlay.classList.add('show');
+        return;
     }
 
     overlay.innerHTML =
