@@ -4,35 +4,45 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function two(n) { return n < 10 ? '0' + n : '' + n; }
 
-    /* أفضل مباراة مكتملة: الفريقان الأعلى ترتيباً (أقل مجموع مركزين)، وعند التعادل الأحدث */
+    /* أقوى مباراة بالجولة المعروضة: أعلى فريقين ترتيباً (أقل مجموع مركزين)، حسب الترتيب الحالي */
     function lastResult() {
         try {
             var mw = (typeof matchweeks !== 'undefined' ? matchweeks : window.matchweeks) || {};
-            var played = [], maxR = 0;
-            Object.keys(scoresStorage || {}).forEach(function (k) {
-                var m = /^r(\d+)_m(\d+)_home$/.exec(k); if (!m) return;
-                var r = +m[1], i = +m[2];
-                var h = scoresStorage[k], a = scoresStorage['r' + r + '_m' + i + '_away'];
-                if (h === '' || h == null || a === '' || a == null) return;
-                var match = (mw[r] || [])[i]; if (!match) return;
-                played.push({ r: r, i: i, h: h, a: a, m: match });
-                if (r > maxR) maxR = r;
-            });
-            if (!played.length) return null;
+            function has(r) {
+                return (mw[r] || []).some(function (m, i) {
+                    var h = scoresStorage['r' + r + '_m' + i + '_home'], a = scoresStorage['r' + r + '_m' + i + '_away'];
+                    return h !== '' && h != null && a !== '' && a != null;
+                });
+            }
+            var maxR = 0;
+            Object.keys(mw).forEach(function (k) { if (+k > maxR && has(+k)) maxR = +k; });
+            var round = (typeof currentRound !== 'undefined' && has(currentRound)) ? currentRound : maxR;
+            if (!round) return null;
             var rank = {};
             if (typeof calculateStandingsUpToRound === 'function') {
-                calculateStandingsUpToRound(maxR).forEach(function (t, idx) { rank[t.key] = idx + 1; });
+                calculateStandingsUpToRound(round).forEach(function (t, idx) { rank[t.key] = idx + 1; });
             }
             var best = null, bestScore = 1e9;
-            played.forEach(function (p) {
-                var sc = (rank[p.m[0]] || 99) + (rank[p.m[1]] || 99);
-                if (sc < bestScore || (sc === bestScore && best && (p.r > best.r || (p.r === best.r && p.i > best.i)))) { best = p; bestScore = sc; }
+            (mw[round] || []).forEach(function (m, i) {
+                var h = scoresStorage['r' + round + '_m' + i + '_home'], a = scoresStorage['r' + round + '_m' + i + '_away'];
+                if (h === '' || h == null || a === '' || a == null) return;
+                var sc = (rank[m[0]] || 99) + (rank[m[1]] || 99);
+                if (sc < bestScore) { best = { i: i, h: h, a: a, m: m }; bestScore = sc; }
             });
             if (!best) return null;
             var th = teamsMap[best.m[0]] || { name: best.m[0], logo: '' }, ta = teamsMap[best.m[1]] || { name: best.m[1], logo: '' };
-            return { r: best.r, h: best.h, a: best.a, th: th, ta: ta, rh: rank[best.m[0]], ra: rank[best.m[1]] };
+            return { r: round, h: best.h, a: best.a, th: th, ta: ta, rh: rank[best.m[0]], ra: rank[best.m[1]] };
         } catch (e) { return null; }
     }
+
+    function matchHtml() {
+        var res = lastResult();
+        return lab('⚽ أقوى مباراة بالجولة') + (res ?
+            '<div style="display:flex;align-items:center;gap:6px;direction:ltr">' + side(res.th, res.rh) +
+            '<div style="flex:none;text-align:center"><b style="color:#C4B5FD;font-size:18px;white-space:nowrap">' + esc(res.h) + ' - ' + esc(res.a) + '</b><div style="font-size:10px;color:#9CA3AF">GW' + res.r + '</div></div>' + side(res.ta, res.ra) + '</div>'
+            : '<div style="font-size:12px;color:#9CA3AF">لا توجد نتائج بعد</div>');
+    }
+    function updateMatch() { var el = document.getElementById('tgHomeMatch'); if (el) el.innerHTML = matchHtml(); }
 
     function side(t, rk) {
         return '<div style="flex:1;min-width:0;text-align:center">' +
@@ -92,13 +102,9 @@
 
     async function render() {
         var host = document.getElementById('tgHome'); if (!host) return;
-        var res = lastResult();
         var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;direction:rtl">';
         html += cell(lab('⏳ أقرب ديدلاين') + '<div id="tgHomeCd" style="font-size:18px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums">--:--:--</div><div id="tgHomeGw" style="font-size:10px;color:#9CA3AF"></div>');
-        html += cell(lab('⚽ مباراة القمة') + (res ?
-            '<div style="display:flex;align-items:center;gap:6px;direction:ltr">' + side(res.th, res.rh) +
-            '<div style="flex:none;text-align:center"><b style="color:#C4B5FD;font-size:18px;white-space:nowrap">' + esc(res.h) + ' - ' + esc(res.a) + '</b><div style="font-size:10px;color:#9CA3AF">GW' + res.r + '</div></div>' + side(res.ta, res.ra) + '</div>'
-            : '<div style="font-size:12px;color:#9CA3AF">لا توجد نتائج بعد</div>'));
+        html += cell('<div id="tgHomeMatch">' + matchHtml() + '</div>');
         html += cell(lab('👑 أفضل مدير') + '<div id="tgHomeTop" style="font-size:12px;color:#9CA3AF">…</div>');
         html += '</div>';
         host.innerHTML = html;
@@ -115,6 +121,8 @@
     }
 
     window.tgHomeRender = render;
+    var _rf = window.renderFixtures;
+    if (typeof _rf === 'function') window.renderFixtures = function () { var r = _rf.apply(this, arguments); try { updateMatch(); } catch (e) {} return r; };
     function boot() { setTimeout(render, 1200); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
