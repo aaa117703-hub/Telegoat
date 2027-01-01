@@ -81,19 +81,44 @@ async function roundInfo(round) {
 }
 function passed(info) { return info.deadlineMs > 0 && Date.now() >= info.deadlineMs; }
 
-async function allManagers(force) {
+var MEM = null, MEM_AT = 0;
+async function loadMem(force) {
+    if (!force && MEM && Date.now() - MEM_AT < 300000) return MEM;
+    var map = {}, rows = [];
     try {
-        if (typeof getAllManagersCached === 'function') return (await getAllManagersCached(force === true)) || [];
+        if (window.sbResults) {
+            for (var from = 0; from < 5000; from += 1000) {
+                var q = await window.sbResults.from('tg_memberships').select('entry, code, player_name, entry_name').range(from, from + 999);
+                if (q.error) break;
+                var part = q.data || [];
+                rows = rows.concat(part);
+                if (part.length < 1000) break;
+            }
+        }
+    } catch (e) { console.warn('[LL] memberships failed', e); }
+    rows.forEach(function (r) { (map[r.entry] = map[r.entry] || { codes: [], row: r }).codes.push(String(r.code).toUpperCase()); });
+    MEM = map; MEM_AT = Date.now();
+    return MEM;
+}
+async function allManagers(force) {
+    var list = [];
+    try {
+        if (typeof getAllManagersCached === 'function') list = (await getAllManagersCached(force === true)) || [];
     } catch (e) { console.warn('[LL] managers failed', e); }
-    return [];
+    var mem = await loadMem(force === true);
+    var seen = {};
+    list.forEach(function (m) { if (m && m.entry) { seen[m.entry] = true; m._clubs = mem[m.entry] ? mem[m.entry].codes : []; } });
+    Object.keys(mem).forEach(function (e) {
+        if (!seen[e]) list.push({ entry: Number(e), player_name: mem[e].row.player_name, entry_name: mem[e].row.entry_name, total: 0, event_total: 0, _clubs: mem[e].codes });
+    });
+    return list;
 }
 function nationOf(m) { return String(m.nation || m._nationCode || '').toUpperCase(); }
 function natMgrs(all, team) {
     var t = String(team).toUpperCase();
     return all.filter(function (m) {
         if (!m || !m.entry) return false;
-        if (nationOf(m) === t) return true;
-        return (m.leagues || []).some(function (x) { return String(x).toUpperCase() === t; });
+        return (m._clubs || []).indexOf(t) !== -1;
     }).sort(function (a, b) { return (b.total || 0) - (a.total || 0) || a.entry - b.entry; });
 }
 
