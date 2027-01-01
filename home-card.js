@@ -42,7 +42,22 @@
             var row = q && q.data && q.data[0]; if (!row) return null;
             var all = (typeof getAllManagersCached === 'function') ? await getAllManagersCached() : [];
             var m = all.filter(function (x) { return x.entry === row.entry; })[0] || {};
-            return { ev: ev, pts: row.points, name: m.player_name || m.entry_name || ('#' + row.entry), team: (typeof findPlayerTeam === 'function' && findPlayerTeam(m.player_name || '')) || '' };
+            var name = m.player_name || m.entry_name || '', code = '';
+            try {
+                if (window.sbResults) {
+                    var mb = await window.sbResults.from('tg_memberships').select('code, player_name, entry_name').eq('entry', row.entry).limit(1);
+                    var r0 = mb && mb.data && mb.data[0];
+                    if (r0) { code = r0.code; name = name || r0.player_name || r0.entry_name; }
+                }
+            } catch (e) {}
+            var tm = (code && typeof teamsMap !== 'undefined' && teamsMap[code]) || null;
+            if (!tm && typeof findPlayerTeam === 'function' && name) {
+                var tn = findPlayerTeam(name) || '';
+                if (tn && typeof teamsMap !== 'undefined') {
+                    Object.keys(teamsMap).forEach(function (k) { if (!tm && teamsMap[k] && (teamsMap[k].name === tn || tn.indexOf(teamsMap[k].name) === 0)) tm = teamsMap[k]; });
+                }
+            }
+            return { ev: ev, pts: row.points, name: name || ('#' + row.entry), teamName: tm ? tm.name : '', logo: tm ? tm.logo : '' };
         } catch (e) { return null; }
     }
 
@@ -75,7 +90,7 @@
         });
         topManager().then(function (t) {
             var el = document.getElementById('tgHomeTop'); if (!el) return;
-            el.innerHTML = t ? '<div style="font-size:13px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.name) + '</div><div style="font-size:11px;color:#34D399">' + t.pts + ' نقطة · GW' + t.ev + '</div>' : '—';
+            el.innerHTML = t ? '<div style="display:flex;align-items:center;gap:8px">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" style="width:30px;height:30px;object-fit:contain;flex:none">' : '') + '<div style="min-width:0"><div style="font-size:13px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.name) + '</div><div style="font-size:11px;color:#34D399">' + t.pts + ' نقطة · GW' + t.ev + (t.teamName ? ' · ' + esc(t.teamName) : '') + '</div></div></div>' : '—';
         });
     }
 
